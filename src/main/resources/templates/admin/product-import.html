@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Импорт из Яндекс.Маркета — REMAR</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('products')}"></header>
+
+<main class="admin-container">
+
+    <a class="back-link" th:href="@{/admin/products}">
+        ← Назад к товарам
+    </a>
+
+    <div class="admin-page-heading">
+        <div>
+            <h1>Импорт из Яндекс.Маркета</h1>
+
+            <p>
+                Выгрузка из кабинета Маркета переносится
+                в конструктор товаров: название, описание,
+                фотографии галереи и цена
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-error-message"
+         th:if="${importError}"
+         th:text="${importError}"></div>
+
+    <!-- ФОРМА ИМПОРТА -->
+
+    <form class="product-editor"
+          th:action="@{/admin/products/import}"
+          method="post"
+          enctype="multipart/form-data">
+
+        <h2>Файл выгрузки</h2>
+
+        <div class="editor-field">
+            <label for="file">Выгрузка товаров (.xlsx) *</label>
+
+            <input type="file"
+                   id="file"
+                   name="file"
+                   accept=".xlsx"
+                   required>
+
+            <small>
+                Файл скачивается в кабинете Маркета:
+                «Товары» → «Список товаров» → «Выгрузить в Excel».
+                Лист «Список товаров» читается автоматически.
+            </small>
+        </div>
+
+        <div class="editor-row">
+
+            <div class="editor-field">
+                <label for="categoryId">
+                    Категория каталога по умолчанию *
+                </label>
+
+                <select id="categoryId"
+                        name="categoryId"
+                        required>
+
+                    <option value="">Выберите категорию</option>
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"></option>
+                </select>
+
+                <small>
+                    Используется для товаров, которым не нашлось
+                    место в правилах распределения по категориям.
+                </small>
+
+                <small th:if="${#lists.isEmpty(categories)}">
+                    Категорий пока нет —
+                    <a th:href="@{/admin/categories/new}">
+                        создайте категорию
+                    </a>.
+                </small>
+            </div>
+
+            <div class="editor-field">
+                <label for="limit">Сколько товаров импортировать</label>
+
+                <input type="number"
+                       id="limit"
+                       name="limit"
+                       min="1"
+                       max="50"
+                       th:value="${importLimit}"
+                       required>
+
+                <small>
+                    От 1 до 50 карточек за один запуск.
+                    Строки одинаковых товаров собираются
+                    в одну карточку с тарифами.
+                </small>
+            </div>
+
+        </div>
+
+        <div class="editor-field">
+            <label class="editor-checkbox">
+                <input type="checkbox"
+                       name="autoCategory"
+                       value="true"
+                       th:checked="${importAutoCategory == null
+                           ? true : importAutoCategory}">
+
+                Распределять по категориям автоматически
+            </label>
+
+            <small>
+                Категория подбирается по типу товара и категории
+                Маркета: нейросети, ключи, программы, игры
+                и подписки. Выбранная выше категория используется
+                как запасная.
+            </small>
+        </div>
+
+        <div class="editor-field">
+            <label class="editor-checkbox">
+                <input type="checkbox"
+                       name="groupTariffs"
+                       value="true"
+                       th:checked="${importGroupTariffs == null
+                           ? true : importGroupTariffs}">
+
+                Одинаковые товары — в одну карточку с тарифами
+            </label>
+
+            <small>
+                Строки, которые отличаются только условиями
+                («1 год на 5 устройств», «1 год Family на 20 устройств»),
+                становятся тарифами одной карточки. Уже созданные
+                карточки не дублируются: в них добавляются новые
+                тарифы и обновляются цены.
+            </small>
+
+            <small>
+                Уровни одного сервиса — «Plus», «Pro», «Ultra»,
+                «Pro 100» — тоже становятся тарифами одной карточки:
+                «Chat GPT Plus 1 год» и «Chat GPT Pro 1 месяц»
+                попадают в карточку «Chat GPT». Товары из архива
+                и строки с ценой 50 ₽ и ниже не импортируются.
+            </small>
+        </div>
+
+        <div class="editor-field">
+            <label class="editor-checkbox">
+                <input type="checkbox"
+                       name="publish"
+                       value="true">
+
+                Опубликовать сразу
+            </label>
+
+            <small>
+                Без галочки товары создаются черновиками:
+                их видно в админке, но не на сайте.
+            </small>
+        </div>
+
+        <div class="editor-actions">
+
+            <a th:href="@{/admin/products}"
+               class="editor-cancel">
+                Отмена
+            </a>
+
+            <button type="submit"
+                    class="buy-button">
+                Импортировать
+            </button>
+
+        </div>
+
+        <p class="editor-preview-hint">
+            Фотографии скачиваются с серверов Маркета
+            и сохраняются в галерею товара в том же порядке.
+            Импорт может занять несколько секунд.
+        </p>
+
+    </form>
+    <!-- РЕЗУЛЬТАТЫ ИМПОРТА -->
+
+    <section class="constructor-section"
+             th:if="${importSummary != null}"
+             id="import-results">
+
+        <div class="constructor-section-heading">
+            <div>
+                <h2>Результат импорта</h2>
+
+                <p>
+                    Категория:
+                    <strong th:text="${importSummary.categoryLabel}">
+                        Категория
+                    </strong>,
+                    <span th:text="${importSummary.groupingLabel}">
+                        режим
+                    </span>.
+                    Добавлено:
+                    <strong th:text="${importSummary.createdCount}">0</strong>,
+                    дополнено:
+                    <strong th:text="${importSummary.updatedCount}">0</strong>,
+                    уже в каталоге:
+                    <strong th:text="${importSummary.skippedCount}">0</strong>,
+                    с ошибкой:
+                    <strong th:text="${importSummary.failedCount}">0</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Категория</th>
+                    <th>Статус</th>
+                    <th>Тарифы</th>
+                    <th>Фото</th>
+                    <th>Комментарий</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="result : ${importSummary.results}">
+
+                    <td>
+                        <strong th:text="${result.name}">Название</strong>
+                    </td>
+
+                    <td th:text="${result.categoryName}">Категория</td>
+
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="| ${result.statusClass}|"
+                              th:text="${result.statusLabel}">
+                            Добавлен
+                        </span>
+                    </td>
+
+                    <td th:text="${result.variantCount}">1</td>
+
+                    <td th:text="${result.imageCount}">0</td>
+
+                    <td th:text="${result.message}">—</td>
+
+                    <td>
+                        <a class="admin-edit-button"
+                           th:if="${result.productId != null}"
+                           th:href="@{/admin/products/{id}/edit(
+                               id=${result.productId}
+                           )}">
+                            Открыть
+                        </a>
+
+                        <span th:unless="${result.productId != null}">—</span>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="editor-preview-hint"
+           th:if="${#lists.isEmpty(importSummary.results)}">
+
+            Новых карточек в просмотренных строках не нашлось:
+            все товары из выгрузки уже есть в каталоге —
+            в них добавлены только недостающие тарифы и новые цены.
+
+        </p>
+
+        <div class="constructor-management-actions">
+
+            <a class="admin-create-button"
+               th:href="@{/admin/products}">
+                Перейти к товарам
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

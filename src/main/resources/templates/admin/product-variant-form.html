@@ -1,16 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
 
     <title th:text="${variantId != null}
-        ? 'Редактирование тарифа — Digital Store'
-        : 'Создание тарифа — Digital Store'">
-        Редактор тарифа — Digital Store
+        ? 'Редактирование тарифа — REMAR'
+        : 'Создание тарифа — REMAR'">
+        Редактор тарифа — REMAR
     </title>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
@@ -18,22 +18,18 @@
 
 <body>
 
-<header class="admin-header">
-    <h2>DIGITAL STORE</h2>
-    <span class="admin-label">Конструктор товаров</span>
-</header>
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('products')}"></header>
 
 <main class="admin-container">
 
+    <a class="admin-back-link"
+       th:href="@{/admin/products/{id}/edit(id=${product.id})} + '#tariffs'">
+        ← К конструктору товара
+    </a>
+
     <div class="admin-page-heading">
         <div>
-
-            <!-- Возврат в конструктор товара -->
-
-            <a class="admin-back-link"
-               th:href="@{/admin/products/{id}/edit(id=${product.id})} + '#tariffs'">
-                ← К конструктору товара
-            </a>
 
             <h1 th:text="${variantId != null}
                 ? 'Редактирование тарифа'
@@ -53,8 +49,6 @@
 
     <div class="admin-form-wrapper">
 
-        <!-- Форма создания и редактирования тарифа -->
-
         <form th:object="${variantForm}"
               th:action="${variantId != null}
                   ? @{/admin/products/{pid}/variants/{vid}(
@@ -66,12 +60,10 @@
                     )}"
               method="post">
 
-            <!-- Название тарифа -->
-
             <div class="admin-form-group">
 
                 <label for="name">
-                    Название тарифа
+                    Название тарифа *
                 </label>
 
                 <input type="text"
@@ -93,12 +85,10 @@
 
             </div>
 
-            <!-- Стоимость тарифа -->
-
             <div class="admin-form-group">
 
                 <label for="price">
-                    Стоимость, ₽
+                    Стоимость, ₽ *
                 </label>
 
                 <input type="number"
@@ -110,7 +100,9 @@
                        required>
 
                 <small>
-                    Укажите стоимость тарифа в рублях.
+                    Стоимость тарифа в рублях.
+                    Изменить цену можно в любой момент —
+                    уже оформленные заказы сохраняют свою сумму.
                 </small>
 
                 <div class="field-error"
@@ -119,8 +111,6 @@
                 </div>
 
             </div>
-
-            <!-- Доступность тарифа -->
 
             <div class="admin-form-group">
 
@@ -135,14 +125,12 @@
 
                 <small>
                     Активные тарифы доступны для покупки,
-                    если товар опубликован и продажи включены.
+                    если товар опубликован.
                     Отключённые тарифы недоступны
-                    для новых заказов.
+                    для новых заказов, но остаются в истории.
                 </small>
 
             </div>
-
-            <!-- Кнопки управления -->
 
             <div class="admin-form-actions">
 
@@ -153,8 +141,6 @@
                             : 'Создать тариф'">
                     Сохранить тариф
                 </button>
-
-                <!-- Отмена возвращает в конструктор -->
 
                 <a class="admin-cancel-button"
                    th:href="@{/admin/products/{id}/edit(id=${product.id})} + '#tariffs'">

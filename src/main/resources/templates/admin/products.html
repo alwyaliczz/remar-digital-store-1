@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Управление товарами — Digital Store</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Управление товарами — REMAR</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
@@ -23,10 +25,19 @@
             <p>Создание и редактирование карточек товаров</p>
         </div>
 
-        <a class="admin-create-button"
-           th:href="@{/admin/products/new}">
-            + Создать товар
-        </a>
+        <div class="admin-heading-actions">
+
+            <a class="admin-cancel-button"
+               th:href="@{/admin/products/import}">
+                Импорт из Яндекс.Маркета
+            </a>
+
+            <a class="admin-create-button"
+               th:href="@{/admin/products/new}">
+                + Создать товар
+            </a>
+
+        </div>
     </div>
 
     <div class="admin-success-message"
@@ -37,15 +48,74 @@
          th:if="${errorMessage}"
          th:text="${errorMessage}"></div>
 
+    <!-- ПОИСК И ФИЛЬТРАЦИЯ -->
+
+    <form class="admin-toolbar"
+          th:action="@{/admin/products}"
+          method="get">
+
+        <div class="admin-toolbar-search">
+            <label for="search">Поиск товара</label>
+
+            <input type="search"
+                   id="search"
+                   name="search"
+                   th:value="${search}"
+                   placeholder="Название или slug"
+                   autocomplete="off">
+        </div>
+
+        <div class="admin-toolbar-filter">
+            <label for="categoryId">Категория</label>
+
+            <select id="categoryId" name="categoryId">
+                <option value="">Все категории</option>
+
+                <option th:each="category : ${categories}"
+                        th:value="${category.id}"
+                        th:selected="${selectedCategoryId != null
+                            and selectedCategoryId == category.id}"
+                        th:text="${category.name}">
+                </option>
+            </select>
+        </div>
+
+        <div class="admin-toolbar-actions">
+            <button type="submit"
+                    class="admin-create-button">
+                Найти
+            </button>
+
+            <a th:if="${isFiltered}"
+               th:href="@{/admin/products}"
+               class="admin-cancel-button">
+                Сбросить
+            </a>
+        </div>
+
+    </form>
+
+    <!-- КОЛИЧЕСТВО ТОВАРОВ -->
+
+    <div class="admin-list-summary">
+        <span th:text="${isFiltered}
+            ? 'Найдено товаров:'
+            : 'Всего товаров:'">
+            Всего товаров:
+        </span>
+
+        <strong th:text="${totalProducts}">0</strong>
+    </div>
+
     <div class="admin-table-wrapper">
-        <table class="admin-table">
+        <table class="admin-table admin-products-table">
 
             <thead>
             <tr>
-                <th>ID</th>
                 <th>Товар</th>
-                <th>Slug</th>
-                <th>Публикация</th>
+                <th>Категория</th>
+                <th>Тарифы</th>
+                <th>Статус</th>
                 <th>Действия</th>
             </tr>
             </thead>
@@ -54,41 +124,168 @@
 
             <tr th:each="product : ${products}">
 
-                <td th:text="${product.id}">1</td>
+                <!-- ТОВАР -->
 
                 <td>
-                    <strong th:text="${product.name}">
-                        Название товара
-                    </strong>
+                    <div class="admin-product-cell">
+
+                        <div class="admin-product-thumb"
+                             th:classappend="${#strings.isEmpty(product.imageUrl)}
+                                 ? ' is-empty' : ''">
+
+                            <img th:if="${!#strings.isEmpty(product.imageUrl)}"
+                                 th:src="${product.imageUrl}"
+                                 alt=""
+                                 loading="lazy">
+
+                            <span th:if="${#strings.isEmpty(product.imageUrl)}">
+                                нет фото
+                            </span>
+
+                        </div>
+
+                        <div class="admin-product-info">
+
+                            <strong th:text="${product.name}">
+                                Название товара
+                            </strong>
+
+                            <span class="admin-product-slug"
+                                  th:text="|/${product.slug}|">
+                                /product-slug
+                            </span>
+
+                            <span class="admin-product-id"
+                                  th:text="|#${product.id}|">
+                                #1
+                            </span>
+
+                            <span class="admin-bestseller-badge"
+                                  th:if="${product.bestseller}">
+                                ★ Хит
+                                <span th:text="|№${product.bestsellerOrder}|">
+                                    №1
+                                </span>
+                            </span>
+
+                        </div>
+
+                    </div>
                 </td>
 
-                <td th:text="${product.slug}">
-                    product-slug
+                <!-- КАТЕГОРИЯ -->
+
+                <td>
+                    <span th:if="${product.categoryName != null}"
+                          th:text="${product.categoryName}">
+                        Категория
+                    </span>
+
+                    <span th:if="${product.categoryName == null}"
+                          class="admin-muted">
+                        не указана
+                    </span>
                 </td>
+
+                <!-- ТАРИФЫ -->
+
+                <td>
+                    <div class="admin-variant-summary">
+
+                        <span th:if="${product.variantsTotal == 0}"
+                              class="admin-muted">
+                            нет тарифов
+                        </span>
+
+                        <span th:if="${product.variantsTotal > 0}">
+                            <strong th:text="${product.variantsActive}">
+                                0
+                            </strong>
+                            <span th:text="|из ${product.variantsTotal} активны|">
+                                из 3 активны
+                            </span>
+                        </span>
+
+                        <span class="admin-price-from"
+                              th:if="${product.minActivePrice != null}"
+                              th:text="|от ${#numbers.formatDecimal(product.minActivePrice, 1, 2)} ₽|">
+                            от 990.00 ₽
+                        </span>
+
+                        <span class="admin-muted"
+                              th:if="${product.minActivePrice == null}">
+                            цена не задана
+                        </span>
+
+                    </div>
+                </td>
+
+                <!-- СТАТУС -->
 
                 <td>
                     <span class="status-badge"
                           th:classappend="${product.published}
                               ? ' status-active'
-                              : ' status-inactive'"
+                              : ' status-draft'"
                           th:text="${product.published}
                               ? 'Опубликован'
                               : 'Черновик'">
                     </span>
                 </td>
 
+                <!-- ДЕЙСТВИЯ -->
+
                 <td>
-                    <a class="admin-edit-button"
-                       th:href="@{/admin/products/{id}/edit(id=${product.id})}">
-                        Редактировать
-                    </a>
+                    <div class="variant-actions">
+
+                        <a class="admin-edit-button"
+                           th:href="@{/admin/products/{id}/edit(
+                               id=${product.id}
+                           )}">
+                            Редактировать
+                        </a>
+
+                        <a class="admin-cancel-button"
+                           th:href="@{/admin/products/{id}/preview(
+                               id=${product.id}
+                           )}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Предпросмотр
+                        </a>
+
+                        <a class="admin-cancel-button"
+                           th:if="${product.published}"
+                           th:href="@{/product/{slug}(slug=${product.slug})}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            На сайте
+                        </a>
+
+                    </div>
                 </td>
 
             </tr>
 
+            <!-- ПУСТОЙ СПИСОК -->
+
             <tr th:if="${#lists.isEmpty(products)}">
-                <td colspan="6" class="admin-empty">
-                    Товаров пока нет
+                <td colspan="5" class="admin-empty">
+
+                    <p th:if="${isFiltered}">
+                        По заданным условиям товары не найдены.
+                    </p>
+
+                    <p th:unless="${isFiltered}">
+                        Товаров пока нет.
+                    </p>
+
+                    <a th:unless="${isFiltered}"
+                       class="admin-create-button"
+                       th:href="@{/admin/products/new}">
+                        + Создать первый товар
+                    </a>
+
                 </td>
             </tr>
 

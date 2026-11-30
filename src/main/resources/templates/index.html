@@ -118,7 +118,74 @@
         </nav>
     </section>
 
-    <!-- 4. КАТАЛОГ: ЦЕНА, ВЫГОДА, CTA В КАЖДОЙ КАРТОЧКЕ -->
+    <!-- 4. ХИТЫ ПРОДАЖ: РУЧНАЯ ПОДБОРКА -->
+
+    <section class="remar-bestsellers"
+             th:if="${not #lists.isEmpty(bestsellerProducts)}"
+             aria-labelledby="remar-bestsellers-title">
+
+        <div class="remar-bestsellers-heading">
+
+            <div class="remar-section-heading">
+                <span class="remar-kicker">ВЫБОР ПОКУПАТЕЛЕЙ</span>
+
+                <h2 id="remar-bestsellers-title">Хит продаж</h2>
+
+                <p>
+                    Подборка популярных подписок и цифровых товаров.
+                    Листайте карточки стрелками или свайпом.
+                </p>
+            </div>
+
+            <div class="remar-bestsellers-controls">
+                <button type="button"
+                        class="remar-bestsellers-arrow"
+                        data-bestsellers-prev
+                        aria-label="Показать предыдущие товары"
+                        disabled>
+                    ←
+                </button>
+
+                <button type="button"
+                        class="remar-bestsellers-arrow"
+                        data-bestsellers-next
+                        aria-label="Показать следующие товары"
+                        disabled>
+                    →
+                </button>
+            </div>
+
+        </div>
+
+        <div class="remar-bestsellers-track"
+             data-bestsellers-track
+             tabindex="0"
+             role="region"
+             aria-label="Хиты продаж: прокручиваемая подборка товаров">
+
+            <th:block th:each="product, stat : ${bestsellerProducts}"
+                      th:with="reviewSummary=${bestsellerReviewSummaries[product.id]}">
+
+                <div th:replace="~{fragments/product-card :: productCard(${product}, ${bestsellerMinimumPrices[product.id]}, ${reviewSummary}, ${stat.count})}"></div>
+
+            </th:block>
+
+        </div>
+
+        <div class="remar-bestsellers-progress" aria-hidden="true" hidden>
+            <span class="remar-bestsellers-progress-thumb"
+                  data-bestsellers-progress></span>
+        </div>
+
+        <noscript>
+            <p class="remar-bestsellers-noscript">
+                Прокрутите подборку вбок, чтобы увидеть все товары.
+            </p>
+        </noscript>
+
+    </section>
+
+    <!-- 5. КАТАЛОГ: ЦЕНА, ВЫГОДА, CTA В КАЖДОЙ КАРТОЧКЕ -->
 
     <section class="products-section" id="catalog" aria-labelledby="catalog-title">
 
@@ -188,78 +255,12 @@
         </form>
 
         <div class="products">
-            <article class="product-card"
-                     th:each="product : ${products}">
+            <th:block th:each="product : ${products}"
+                      th:with="reviewSummary=${reviewSummaries[product.id]}">
 
-                <!-- ИЗОБРАЖЕНИЕ -->
+                <div th:replace="~{fragments/product-card :: productCard(${product}, ${minimumPrices[product.id]}, ${reviewSummary}, 0)}"></div>
 
-                <div class="product-image">
-
-                    <img th:if="${product.imageUrl != null}"
-                         th:src="${product.imageUrl}"
-                         th:alt="${product.name}"
-                         loading="lazy" />
-
-                    <span class="product-image-placeholder"
-                          th:unless="${product.imageUrl != null}"
-                          th:text="${product.name}">
-                        DIGITAL STORE
-                    </span>
-
-                    <span class="product-badge"
-                          th:if="${product.active
-                              and minimumPrices[product.id] != null}">
-                        В наличии
-                    </span>
-
-                </div>
-
-                <!-- ИНФОРМАЦИЯ -->
-
-                <div class="product-content">
-
-                    <h3 th:text="${product.name}">
-                        Название товара
-                    </h3>
-
-                    <p th:text="${product.description}">
-                        Описание товара
-                    </p>
-
-                    <!-- МИНИМАЛЬНАЯ ЦЕНА -->
-
-                    <div class="product-price"
-                         th:if="${product.active
-                             and minimumPrices[product.id] != null}">
-
-                        <span class="product-price-label">от</span>
-                        <span class="product-price-value"
-                              th:text="${minimumPrices[product.id].stripTrailingZeros().toPlainString()}">990</span>
-                        <span class="product-price-currency">₽</span>
-
-                    </div>
-
-                    <!-- НЕДОСТУПНЫЙ ТОВАР -->
-
-                    <div class="product-unavailable"
-                         th:if="${!product.active
-                             or minimumPrices[product.id] == null}">
-
-                        Временно недоступен
-
-                    </div>
-
-                    <!-- ПЕРЕХОД К ВЫБОРУ ТАРИФА -->
-
-                    <a class="product-button"
-                       th:href="@{/product/{slug}(slug=${product.slug})}"
-                       th:attr="aria-label=${'Выбрать тариф: ' + product.name}">
-                        Выбрать тариф →
-                    </a>
-
-                </div>
-
-            </article>
+            </th:block>
 
             <!-- ПУСТЫЕ РЕЗУЛЬТАТЫ -->
 
@@ -298,7 +299,7 @@
 
     </section>
 
-    <!-- 5. ПОЧЕМУ REMAR: СНЯТИЕ ВОЗРАЖЕНИЙ -->
+    <!-- 6. ПОЧЕМУ REMAR: СНЯТИЕ ВОЗРАЖЕНИЙ -->
 
     <section class="remar-benefits" aria-labelledby="remar-benefits-title">
         <div class="remar-section-heading">
@@ -346,7 +347,7 @@
         </div>
     </section>
 
-    <!-- 6. КАК ЭТО РАБОТАЕТ: КОРОТКИЙ ПУТЬ К ПОКУПКЕ -->
+    <!-- 7. КАК ЭТО РАБОТАЕТ: КОРОТКИЙ ПУТЬ К ПОКУПКЕ -->
 
     <section class="remar-how" id="how-it-works" aria-labelledby="remar-how-title">
         <div class="remar-how-heading">
@@ -392,7 +393,7 @@
         </p>
     </section>
 
-    <!-- 7. КОРОТКИЙ FAQ: СНИМАЕМ ПОСЛЕДНИЕ ВОЗРАЖЕНИЯ -->
+    <!-- 8. КОРОТКИЙ FAQ: СНИМАЕМ ПОСЛЕДНИЕ ВОЗРАЖЕНИЯ -->
 
     <section class="remar-faq" id="faq" aria-labelledby="remar-faq-title">
         <div class="remar-faq-heading">
@@ -442,7 +443,7 @@
         </p>
     </section>
 
-    <!-- 8. ФИНАЛЬНЫЙ ПРИЗЫВ К ДЕЙСТВИЮ -->
+    <!-- 9. ФИНАЛЬНЫЙ ПРИЗЫВ К ДЕЙСТВИЮ -->
 
     <section class="remar-cta-band" aria-labelledby="remar-cta-title">
         <div class="remar-cta-text">
@@ -460,7 +461,7 @@
         </div>
     </section>
 
-    <!-- 9. ПОМОЩЬ ПО ЗАКАЗУ -->
+    <!-- 10. ПОМОЩЬ ПО ЗАКАЗУ -->
 
     <section class="site-support" id="support" aria-labelledby="site-support-title">
         <h2 id="site-support-title">Нужна помощь с заказом?</h2>
@@ -478,6 +479,9 @@
     </section>
 
 </main>
+
+<!-- Карусель «Хит продаж»: по четыре карточки на десктопе -->
+<script th:src="@{/js/bestsellers.js(v=1)}" defer></script>
 
 </body>
 </html>

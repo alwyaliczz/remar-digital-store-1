@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title th:text="${reviewId != null}
+        ? 'Редактирование отзыва — REMAR'
+        : 'Создание отзыва — REMAR'">
+        Отзыв — REMAR
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('reviews')}"></header>
+
+<main class="admin-container">
+
+    <a class="admin-back-link"
+       th:href="@{/admin/reviews}">
+        ← К отзывам
+    </a>
+
+    <div class="admin-page-heading">
+        <div>
+            <h1 th:text="${reviewId != null}
+                ? 'Редактирование отзыва'
+                : 'Новый отзыв'">
+                Новый отзыв
+            </h1>
+
+            <p th:if="${product != null}">
+                Товар:
+                <strong th:text="${product.name}">
+                    Название товара
+                </strong>
+            </p>
+
+            <p th:if="${product == null}">
+                Выберите товар, чтобы перейти к форме отзыва.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-success-message"
+         th:if="${successMessage}"
+         th:text="${successMessage}"></div>
+
+    <div class="admin-error-message"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}"></div>
+
+    <!-- ВЫБОР ТОВАРА ДЛЯ НОВОГО ОТЗЫВА -->
+
+    <div class="admin-form-wrapper"
+         th:if="${product == null}">
+
+        <form th:action="@{/admin/reviews/new}"
+              method="get">
+
+            <div class="admin-form-group">
+
+                <label for="newReviewProductId">
+                    Товар *
+                </label>
+
+                <select id="newReviewProductId"
+                        name="productId"
+                        required>
+
+                    <option value="">
+                        Выберите товар
+                    </option>
+
+                    <option th:each="item : ${products}"
+                            th:value="${item.id}"
+                            th:text="${item.name
+                                + (item.published
+                                    ? ''
+                                    : ' — черновик')}">
+                        Товар
+                    </option>
+
+                </select>
+
+                <small>
+                    Отзыв привязывается к товару навсегда.
+                </small>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-create-button">
+                    Продолжить
+                </button>
+
+                <a class="admin-cancel-button"
+                   th:href="@{/admin/reviews}">
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- ФОРМА ОТЗЫВА -->
+
+    <div class="admin-form-wrapper"
+         th:if="${reviewForm != null and product != null}">
+
+        <form th:object="${reviewForm}"
+              th:action="${reviewId != null}
+                  ? @{/admin/reviews/{id}(id=${reviewId})}
+                  : @{/admin/reviews}"
+              method="post">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <input type="hidden"
+                   th:if="${reviewId == null}"
+                   th:field="*{productId}">
+
+            <div class="admin-form-group">
+
+                <label>Товар</label>
+
+                <div class="admin-form-static"
+                     th:text="${product.name}">
+                    Название товара
+                </div>
+
+                <small>
+                    Товар нельзя изменить после создания отзыва.
+                </small>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="rating">Оценка *</label>
+
+                <select id="rating"
+                        th:field="*{rating}"
+                        required>
+                    <option value="5">5 — отлично</option>
+                    <option value="4">4 — хорошо</option>
+                    <option value="3">3 — нормально</option>
+                    <option value="2">2 — плохо</option>
+                    <option value="1">1 — очень плохо</option>
+                </select>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('rating')}"
+                     th:errors="*{rating}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="variantName">Тариф *</label>
+
+                <select id="variantName"
+                        th:field="*{variantName}"
+                        th:disabled="${#lists.isEmpty(variantNames)}"
+                        required>
+
+                    <option value="">
+                        Выберите тариф
+                    </option>
+
+                    <option th:each="name : ${variantNames}"
+                            th:value="${name}"
+                            th:text="${name}">
+                        Тариф
+                    </option>
+
+                </select>
+
+                <small>
+                    Название сохраняется как снимок: переименование
+                    тарифа не изменит старые отзывы.
+                </small>
+
+                <small class="admin-review-warning"
+                       th:if="${#lists.isEmpty(variantNames)}">
+                    У товара пока нет тарифов. Сначала добавьте
+                    хотя бы один тариф в карточке товара.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('variantName')}"
+                     th:errors="*{variantName}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="text">
+                    Текст отзыва
+                    <span class="review-optional">необязательно</span>
+                </label>
+
+                <textarea id="text"
+                          th:field="*{text}"
+                          rows="6"
+                          maxlength="300"
+                          placeholder="Коротко: как всё прошло"></textarea>
+
+                <small>
+                    До 300 символов. Оставьте пустым, чтобы
+                    опубликовать только звёзды.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('text')}"
+                     th:errors="*{text}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="createdAt">
+                    Дата публикации *
+                </label>
+
+                <input id="createdAt"
+                       type="datetime-local"
+                       th:field="*{createdAt}"
+                       step="60"
+                       required>
+
+                <small>
+                    Не раньше даты создания карточки и не в будущем.
+                    На витрине дата показывается как «сегодня»,
+                    «вчера» или «28 ноября».
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('createdAt')}"
+                     th:errors="*{createdAt}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label class="variant-checkbox-label">
+
+                    <input type="checkbox"
+                           th:field="*{published}">
+
+                    <span>Опубликовать на сайте</span>
+
+                </label>
+
+                <small>
+                    Снимите галочку, чтобы сохранить как черновик.
+                    Черновик виден только в админке.
+                </small>
+
+            </div>
+
+            <div class="admin-review-source"
+                 th:if="${review != null}">
+                Источник:
+                <strong th:text="${review.sourceLabel}">
+                    Вручную
+                </strong>
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-create-button"
+                        th:text="${reviewId != null}
+                            ? 'Сохранить изменения'
+                            : 'Создать отзыв'">
+                    Сохранить
+                </button>
+
+                <a class="admin-cancel-button"
+                   th:href="@{/admin/reviews(productId=${product.id})}">
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

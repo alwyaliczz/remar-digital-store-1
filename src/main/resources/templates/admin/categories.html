@@ -76,8 +76,14 @@
                     ai
                 </td>
 
-                <td th:text="${productCounts[category.id]}">
-                    0
+                <td>
+                    <a class="admin-count-link"
+                       th:href="@{/admin/products(
+                           categoryId=${category.id}
+                       )}"
+                       th:text="${productCounts[category.id] ?: 0}">
+                        0
+                    </a>
                 </td>
 
                 <td>
@@ -93,7 +99,14 @@
 
             <tr th:if="${#lists.isEmpty(categories)}">
                 <td colspan="5" class="admin-empty">
-                    Категорий пока нет
+
+                    <p>Категорий пока нет.</p>
+
+                    <a class="admin-create-button"
+                       th:href="@{/admin/categories/new}">
+                        + Добавить первую категорию
+                    </a>
+
                 </td>
             </tr>
 

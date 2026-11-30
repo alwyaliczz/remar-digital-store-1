@@ -12,6 +12,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class AdminCategoryService {
@@ -26,7 +28,22 @@ public class AdminCategoryService {
 
     @Transactional(readOnly = true)
     public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
+        return categoryRepository.findAllByOrderByNameAsc();
+    }
+
+    /**
+     * Количество товаров по категориям.
+     * Один GROUP BY вместо запроса на каждую категорию.
+     */
+    @Transactional(readOnly = true)
+    public Map<Long, Long> getProductCounts() {
+
+        return categoryRepository.countProductsByCategory()
+                .stream()
+                .collect(Collectors.toMap(
+                        CategoryRepository.CategoryProductCount::getCategoryId,
+                        CategoryRepository.CategoryProductCount::getProductCount
+                ));
     }
 
     @Transactional(readOnly = true)

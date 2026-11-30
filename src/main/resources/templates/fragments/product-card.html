@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Общая карточка товара для каталога и блока «Хит продаж».
+  rank > 0 добавляет бейдж и место в подборке.
+-->
+<article class="product-card"
+         th:fragment="productCard(product, minimumPrice, reviewSummary, rank)"
+         th:classappend="${rank > 0} ? ' product-card-bestseller' : ''">
+
+    <!-- ИЗОБРАЖЕНИЕ -->
+
+    <div class="product-image">
+
+        <img th:if="${!#strings.isEmpty(product.imageUrl)}"
+             th:src="${product.imageUrl}"
+             th:alt="${product.name}"
+             loading="lazy" />
+
+        <span class="product-image-placeholder"
+              th:unless="${!#strings.isEmpty(product.imageUrl)}"
+              th:text="${product.name}">
+            DIGITAL STORE
+        </span>
+
+        <!-- БЕЙДЖ ХИТА -->
+
+        <span class="product-bestseller-badge"
+              th:if="${rank > 0}"
+              th:attr="aria-label=${'Хит продаж, место ' + rank}">
+
+            <span class="product-bestseller-badge-label">ХИТ</span>
+            <span class="product-bestseller-rank"
+                  th:text="${#numbers.formatInteger(rank, 2)}">01</span>
+
+        </span>
+
+        <!-- НАЛИЧИЕ -->
+
+        <span class="product-badge product-availability-badge"
+              th:if="${product.active and minimumPrice != null}">
+            В наличии
+        </span>
+
+    </div>
+
+    <!-- ИНФОРМАЦИЯ -->
+
+    <div class="product-content">
+
+        <span class="product-category"
+              th:if="${product.category != null}"
+              th:text="${product.category.name}">
+            Категория
+        </span>
+
+        <h3 th:text="${product.name}">
+            Название товара
+        </h3>
+
+        <p class="product-excerpt"
+           th:text="${product.description}">
+            Описание товара
+        </p>
+
+        <!-- РЕЙТИНГ И ОТЗЫВЫ -->
+
+        <a class="product-rating-line"
+           th:href="@{/product/{slug}(slug=${product.slug})} + '#reviews'"
+           data-review-summary
+           th:attr="data-product-id=${product.id}"
+           aria-label="Отзывы о товаре">
+
+            <span class="review-stars"
+                  th:if="${reviewSummary != null
+                      and reviewSummary.count > 0}"
+                  aria-hidden="true">
+
+                <span th:each="star : ${#numbers.sequence(1, 5)}"
+                      class="review-star"
+                      th:classappend="${star <= reviewSummary.averageRounded}
+                          ? ' is-filled' : ''">★</span>
+
+            </span>
+
+            <span class="product-rating-value"
+                  th:if="${reviewSummary != null
+                      and reviewSummary.count > 0}"
+                  th:text="${reviewSummary.averageLabel}">
+                4,9
+            </span>
+
+            <span class="product-rating-count"
+                  th:text="${reviewSummary != null
+                      ? reviewSummary.countLabel
+                      : 'пока нет отзывов'}">
+                12 отзывов
+            </span>
+
+        </a>
+
+        <!-- МИНИМАЛЬНАЯ ЦЕНА -->
+
+        <div class="product-price"
+             th:if="${product.active and minimumPrice != null}">
+
+            <span class="product-price-label">от</span>
+            <span class="product-price-value"
+                  th:text="${minimumPrice.stripTrailingZeros().toPlainString()}">990</span>
+            <span class="product-price-currency">₽</span>
+
+        </div>
+
+        <!-- НЕДОСТУПНЫЙ ТОВАР -->
+
+        <div class="product-unavailable"
+             th:if="${!product.active or minimumPrice == null}">
+
+            Временно недоступен
+
+        </div>
+
+        <!-- ПЕРЕХОД К ВЫБОРУ ТАРИФА -->
+
+        <a class="product-button"
+           th:href="@{/product/{slug}(slug=${product.slug})}"
+           th:attr="aria-label=${'Выбрать тариф: ' + product.name}">
+            Выбрать тариф →
+        </a>
+
+    </div>
+
+</article>
+
+</body>
+</html>

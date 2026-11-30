@@ -80,7 +80,7 @@ public class AdminProductVariantController {
         variantService.createVariant(productId, form);
 
         redirectAttributes.addFlashAttribute(
-                "successMessage",
+                "tariffMessage",
                 "Тариф успешно создан"
         );
 
@@ -126,7 +126,7 @@ public class AdminProductVariantController {
         variantService.updateVariant(productId, variantId, form);
 
         redirectAttributes.addFlashAttribute(
-                "successMessage",
+                "tariffMessage",
                 "Тариф успешно обновлён"
         );
 
@@ -143,7 +143,7 @@ public class AdminProductVariantController {
         variantService.disableVariant(productId, variantId);
 
         redirectAttributes.addFlashAttribute(
-                "successMessage",
+                "tariffMessage",
                 "Тариф отключён"
         );
 
@@ -160,7 +160,7 @@ public class AdminProductVariantController {
         variantService.enableVariant(productId, variantId);
 
         redirectAttributes.addFlashAttribute(
-                "successMessage",
+                "tariffMessage",
                 "Тариф успешно включён"
         );
 

@@ -2,7 +2,9 @@
 package com.digitalstore.service;
 
 import com.digitalstore.entity.Product;
+import com.digitalstore.entity.ProductImage;
 import com.digitalstore.entity.ProductVariant;
+import com.digitalstore.repository.ProductImageRepository;
 import com.digitalstore.repository.ProductRepository;
 import com.digitalstore.repository.ProductVariantRepository;
 
@@ -20,13 +22,16 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
+    private final ProductImageRepository imageRepository;
 
     public ProductService(
             ProductRepository productRepository,
-            ProductVariantRepository variantRepository
+            ProductVariantRepository variantRepository,
+            ProductImageRepository imageRepository
     ) {
         this.productRepository = productRepository;
         this.variantRepository = variantRepository;
+        this.imageRepository = imageRepository;
     }
 
     // ==========================================
@@ -35,6 +40,17 @@ public class ProductService {
 
     public List<Product> getPublishedProducts() {
         return productRepository.findByPublishedTrue();
+    }
+
+    // ==========================================
+    // ХИТЫ ПРОДАЖ
+    // ==========================================
+
+    /**
+     * Ручная подборка «Хит продаж» в заданном администратором порядке.
+     */
+    public List<Product> getBestsellerProducts() {
+        return productRepository.findBestsellerProducts();
     }
 
     // ==========================================
@@ -96,6 +112,15 @@ public class ProductService {
     public List<ProductVariant> getActiveVariants(Long productId) {
         return variantRepository
                 .findByProductIdAndActiveTrue(productId);
+    }
+
+    // ==========================================
+    // ГАЛЕРЕЯ ТОВАРА
+    // ==========================================
+
+    public List<ProductImage> getProductImages(Long productId) {
+        return imageRepository
+                .findByProductIdOrderBySortOrderAscIdAsc(productId);
     }
 
     // ==========================================

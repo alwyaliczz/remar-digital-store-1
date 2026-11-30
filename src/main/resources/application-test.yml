@@ -10,3 +10,8 @@ spring:
 
   flyway:
     enabled: true
+
+app:
+  reviews:
+    # Тесты не должны незаметно заполнять тестовую базу
+    auto-seed: false

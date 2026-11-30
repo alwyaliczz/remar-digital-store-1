@@ -85,19 +85,17 @@
                     Все статусы
                 </option>
 
-                <option value="PENDING_PAYMENT"
-                        th:selected="${selectedStatus == 'PENDING_PAYMENT'}">
-                    Ожидает оплаты
-                </option>
+                <!-- Статусы берутся из OrderStatus,
+                     чтобы список не устаревал -->
 
-                <option value="COMPLETED"
-                        th:selected="${selectedStatus == 'COMPLETED'}">
-                    Оплачен
-                </option>
-
-                <option value="CANCELLED"
-                        th:selected="${selectedStatus == 'CANCELLED'}">
-                    Отменён
+                <option th:each="orderStatus : ${statuses}"
+                        th:value="${orderStatus}"
+                        th:selected="${selectedStatus == orderStatus.name()}"
+                        th:text="${orderStatus.name() == 'COMPLETED'
+                            ? 'Оплачен'
+                            : (orderStatus.name() == 'PENDING_PAYMENT'
+                                ? 'Ожидает оплаты'
+                                : 'Отменён')}">
                 </option>
 
             </select>
@@ -231,7 +229,9 @@
                     <span class="status-badge"
                           th:classappend="${order.status.name() == 'COMPLETED'
                               ? ' status-active'
-                              : ' status-inactive'}"
+                              : (order.status.name() == 'PENDING_PAYMENT'
+                                  ? ' status-pending'
+                                  : ' status-inactive')}"
                           th:text="${order.status.name() == 'COMPLETED'
                               ? 'Оплачен'
                               : (order.status.name() == 'PENDING_PAYMENT'

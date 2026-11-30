@@ -1,8 +1,13 @@
 spring:
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      # Чуть больше серверного лимита 5 МБ,
+      # чтобы превышение размера обрабатывалось
+      # сообщением в форме, а не страницей ошибки.
+      max-file-size: 6MB
+      # Галерея товара загружается пачкой файлов,
+      # поэтому общий размер запроса выше.
+      max-request-size: 60MB
   application:
     name: digital-store
 
@@ -35,6 +40,15 @@ app:
 
   site:
     base-url: ${SITE_BASE_URL:http://localhost:8080}
+
+  reviews:
+    # Однократное заполнение отзывов при старте.
+    # Отключите, если не хотите автоматическую генерацию.
+    auto-seed: ${REVIEWS_AUTO_SEED:true}
+
+    # Товары, которые намеренно остаются без отзывов.
+    # Проверяется вхождение в название или slug без учёта регистра.
+    seed-excluded-products: ${REVIEWS_SEED_EXCLUDED_PRODUCTS:albion,альбион}
 
 
 # ==========================================

@@ -1,35 +1,33 @@
-
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Управление тарифами — Digital Store</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Тарифы товара — REMAR</title>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<header class="admin-header">
-    <h2>DIGITAL STORE</h2>
-    <span class="admin-label">Панель управления</span>
-</header>
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('products')}"></header>
 
 <main class="admin-container">
+
+    <a class="admin-back-link"
+       th:href="@{/admin/products/{id}/edit(id=${product.id})} + '#tariffs'">
+        ← К конструктору товара
+    </a>
 
     <div class="admin-page-heading">
 
         <div>
-            <a class="admin-back-link"
-               th:href="@{/admin/products}">
-                ← К списку товаров
-            </a>
-
-            <h1>Управление тарифами</h1>
+            <h1>Тарифы товара</h1>
 
             <p>
                 Товар:
@@ -48,6 +46,18 @@
 
     </div>
 
+    <div class="admin-success-message"
+         th:if="${successMessage}"
+         th:text="${successMessage}"></div>
+
+    <div class="admin-success-message"
+         th:if="${tariffMessage}"
+         th:text="${tariffMessage}"></div>
+
+    <div class="admin-error-message"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}"></div>
+
     <div class="admin-table-wrapper">
 
         <table class="admin-table">
@@ -64,30 +74,20 @@
 
             <tbody>
 
-            <!-- Список тарифов -->
             <tr th:each="variant : ${variants}">
 
-                <!-- ID -->
-                <td th:text="${variant.id}">
-                    1
-                </td>
+                <td th:text="${variant.id}">1</td>
 
-                <!-- Название -->
                 <td>
                     <strong th:text="${variant.name}">
                         Basic — 1 месяц
                     </strong>
                 </td>
 
-                <!-- Стоимость -->
-                <td>
-                    <span th:text="${variant.price}">
-                        990.00
-                    </span>
-                    ₽
+                <td th:text="|${variant.price} ₽|">
+                    990.00 ₽
                 </td>
 
-                <!-- Состояние -->
                 <td>
                     <span class="status-badge"
                           th:classappend="${variant.active}
@@ -100,12 +100,9 @@
                     </span>
                 </td>
 
-                <!-- Действия -->
                 <td>
-
                     <div class="variant-actions">
 
-                        <!-- Редактирование -->
                         <a class="admin-edit-button"
                            th:href="@{/admin/products/{pid}/variants/{vid}/edit(
                                pid=${product.id},
@@ -114,7 +111,6 @@
                             Редактировать
                         </a>
 
-                        <!-- Отключение активного тарифа -->
                         <form th:if="${variant.active}"
                               th:action="@{/admin/products/{pid}/variants/{vid}/disable(
                                   pid=${product.id},
@@ -130,8 +126,7 @@
 
                         </form>
 
-                        <!-- Включение отключённого тарифа -->
-                        <form th:if="${!variant.active}"
+                        <form th:unless="${variant.active}"
                               th:action="@{/admin/products/{pid}/variants/{vid}/enable(
                                   pid=${product.id},
                                   vid=${variant.id}
@@ -139,23 +134,22 @@
                               method="post">
 
                             <button type="submit"
-                                    class="admin-create-button"
-                                    onclick="return confirm('Включить этот тариф?')">
+                                    class="admin-enable-button">
                                 Включить
                             </button>
 
                         </form>
 
                     </div>
-
                 </td>
 
             </tr>
 
-            <!-- Если тарифов нет -->
             <tr th:if="${#lists.isEmpty(variants)}">
                 <td colspan="5" class="admin-empty">
                     У этого товара пока нет тарифов.
+                    Добавьте первый тариф — без него
+                    товар нельзя опубликовать.
                 </td>
             </tr>
 
@@ -163,12 +157,6 @@
 
         </table>
 
-    </div>
-
-    <!-- Сообщение об успешной операции -->
-    <div class="admin-success-message"
-         th:if="${successMessage}"
-         th:text="${successMessage}">
     </div>
 
 </main>

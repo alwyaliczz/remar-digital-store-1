@@ -87,17 +87,51 @@
 
     <div class="product-details">
 
-        <!-- ИЗОБРАЖЕНИЕ -->
+        <!-- ГАЛЕРЕЯ -->
 
-        <div class="details-image">
+        <div class="details-gallery">
 
-            <img th:if="${product.imageUrl != null}"
-                 th:src="${product.imageUrl}"
-                 th:alt="${product.name}">
+            <div class="details-image"
+                 th:if="${!#lists.isEmpty(galleryImages)}">
 
-            <span th:unless="${product.imageUrl != null}">
-                DIGITAL STORE
-            </span>
+                <img th:src="${galleryImages[0].url}"
+                     id="galleryImage"
+                     th:alt="${product.name}">
+
+            </div>
+
+            <div class="gallery-thumbs"
+                 th:if="${#lists.size(galleryImages) > 1}">
+
+                <button type="button"
+                        class="gallery-thumb"
+                        th:each="image, stat : ${galleryImages}"
+                        th:classappend="${stat.first}
+                            ? ' is-active' : ''"
+                        th:attr="data-image=${image.url},
+                            aria-label=|Фото ${stat.count}|"
+                        onclick="selectGalleryImage(this)">
+
+                    <img th:src="${image.url}"
+                         alt=""
+                         loading="lazy">
+
+                </button>
+
+            </div>
+
+            <div class="details-image"
+                 th:if="${#lists.isEmpty(galleryImages)}">
+
+                <img th:if="${product.imageUrl != null}"
+                     th:src="${product.imageUrl}"
+                     th:alt="${product.name}">
+
+                <span th:unless="${product.imageUrl != null}">
+                    DIGITAL STORE
+                </span>
+
+            </div>
 
         </div>
 
@@ -228,12 +262,346 @@
         <h2>О товаре</h2>
 
         <div class="product-description-content"
-             th:text="${product.descriptionContent}">
+             th:utext="${descriptionHtml}">
         </div>
 
     </section>
 
+    <!-- ОТЗЫВЫ -->
+
+    <section class="reviews-section"
+             id="reviews"
+             th:if="${previewMode != true
+                 and product.active
+                 and !#lists.isEmpty(variants)}"
+             data-review-section>
+
+        <div class="reviews-heading">
+
+            <div class="reviews-title">
+                <span class="remar-kicker">ОТЗЫВЫ ПОКУПАТЕЛЕЙ</span>
+                <h2>Отзывы</h2>
+            </div>
+
+            <div class="reviews-summary">
+
+                <strong class="reviews-average"
+                        data-review-average
+                        th:text="${reviewSummary.averageLabel}">
+                    4,9
+                </strong>
+
+                <span class="review-stars"
+                      data-review-stars
+                      aria-hidden="true">
+
+                    <span th:each="star : ${#numbers.sequence(1, 5)}"
+                          class="review-star"
+                          th:classappend="${reviewSummary.count > 0
+                              and star <= reviewSummary.averageRounded}
+                              ? ' is-filled' : ''">★</span>
+
+                </span>
+
+                <span class="reviews-count"
+                      data-review-count-label
+                      th:text="${reviewSummary.countLabel}">
+                    12 отзывов
+                </span>
+
+            </div>
+
+            <a class="reviews-write-link"
+               href="#review-form">
+                Оставить отзыв
+            </a>
+
+        </div>
+
+        <div class="review-message is-success"
+             th:if="${reviewSuccess}"
+             th:text="${reviewSuccess}">
+            Отзыв опубликован
+        </div>
+
+        <div class="review-message is-error"
+             th:if="${reviewError}"
+             th:text="${reviewError}">
+            Не удалось отправить отзыв
+        </div>
+
+        <noscript>
+            <style>
+                .reviews-section [data-review-item][hidden] {
+                    display: block !important;
+                }
+
+                .reviews-more {
+                    display: none !important;
+                }
+            </style>
+        </noscript>
+
+        <div class="review-list" data-review-list>
+
+            <article class="review-item"
+                     th:each="review, reviewStat : ${reviews}"
+                     data-review-item
+                     th:hidden="${reviewStat.index >= 4}">
+
+                <div class="review-item-top">
+
+                    <span class="review-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"
+                             width="18"
+                             height="18">
+                            <circle cx="12"
+                                    cy="8"
+                                    r="3.2"
+                                    fill="currentColor"/>
+                            <path d="M5.5 19c.7-3.4 3.2-5.2 6.5-5.2s5.8 1.8 6.5 5.2"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"/>
+                        </svg>
+                    </span>
+
+                    <div class="review-item-heading">
+
+                        <div class="review-author-line">
+
+                            <span class="review-author-name">
+                                Пользователь
+                            </span>
+
+                            <span class="review-date"
+                                  th:text="${review.dateLabel}"
+                                  th:title="${review.fullDateLabel}">
+                                сегодня в 14:22
+                            </span>
+
+                        </div>
+
+                        <div class="review-stars-line">
+
+                            <span class="review-stars"
+                                  role="img"
+                                  th:attr="aria-label=|${review.rating} из 5|">
+
+                                <span th:each="star : ${#numbers.sequence(1, 5)}"
+                                      class="review-star"
+                                      th:classappend="${star <= review.rating}
+                                          ? ' is-filled' : ''">★</span>
+
+                            </span>
+
+                            <span class="review-verified"
+                                  tabindex="0"
+                                  aria-label="Проверенный заказ">
+
+                                <svg viewBox="0 0 16 16"
+                                     width="11"
+                                     height="11"
+                                     aria-hidden="true">
+                                    <path d="M2.5 8.4l3.1 3.1 7.9-7.9"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          stroke-width="2"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"/>
+                                </svg>
+
+                                <span class="review-verified-tip"
+                                      aria-hidden="true">
+                                    Проверенный заказ
+                                </span>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="review-text"
+                   th:if="${review.text != null}"
+                   th:text="${review.text}">
+                    всё ок
+                </p>
+
+                <div class="review-meta">
+
+                    <span class="review-tariff"
+                          th:text="${review.variantName}">
+                        Тариф
+                    </span>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <p class="reviews-empty"
+           data-reviews-empty
+           th:if="${#lists.isEmpty(reviews)}">
+            Пока нет отзывов
+        </p>
+
+        <button type="button"
+                class="reviews-more"
+                data-reviews-more
+                th:if="${#lists.size(reviews) > 4}"
+                hidden>
+            Показать ещё
+        </button>
+
+        <!-- ФОРМА ОТЗЫВА -->
+
+        <form class="review-form"
+              id="review-form"
+              th:action="@{/product/{slug}/reviews(
+                  slug=${product.slug}
+              )}"
+              method="post">
+
+            <!-- CSRF-токен добавляем явно: диалект Thymeleaf
+                 для Spring Security в проекте не подключён -->
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <h3>Оставить отзыв</h3>
+
+            <p class="review-form-note">
+                Анонимно: без имени, фото и email.
+            </p>
+
+            <div class="review-field">
+                <label>Оценка</label>
+
+                <div class="review-rating-input"
+                     role="radiogroup"
+                     aria-label="Оценка">
+
+                    <input type="radio"
+                           id="reviewRating5"
+                           name="rating"
+                           value="5"
+                           checked>
+                    <label for="reviewRating5"
+                           title="5 из 5">★</label>
+
+                    <input type="radio"
+                           id="reviewRating4"
+                           name="rating"
+                           value="4">
+                    <label for="reviewRating4"
+                           title="4 из 5">★</label>
+
+                    <input type="radio"
+                           id="reviewRating3"
+                           name="rating"
+                           value="3">
+                    <label for="reviewRating3"
+                           title="3 из 5">★</label>
+
+                    <input type="radio"
+                           id="reviewRating2"
+                           name="rating"
+                           value="2">
+                    <label for="reviewRating2"
+                           title="2 из 5">★</label>
+
+                    <input type="radio"
+                           id="reviewRating1"
+                           name="rating"
+                           value="1">
+                    <label for="reviewRating1"
+                           title="1 из 5">★</label>
+
+                </div>
+            </div>
+
+            <div class="review-field">
+                <label for="reviewVariant">Тариф</label>
+
+                <select id="reviewVariant"
+                        name="variantId"
+                        required>
+
+                    <option th:each="variant : ${variants}"
+                            th:value="${variant.id}"
+                            th:text="${variant.name + ' — '
+                                + variant.price.stripTrailingZeros()
+                                    .toPlainString() + ' ₽'}">
+                        Тариф — 990 ₽
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="review-field">
+                <label for="reviewText">
+                    Отзыв
+                    <span class="review-optional">необязательно</span>
+                </label>
+
+                <textarea id="reviewText"
+                          name="text"
+                          rows="3"
+                          maxlength="300"
+                          placeholder="Коротко: как всё прошло"></textarea>
+            </div>
+
+            <!-- Ловушка для ботов -->
+            <input class="review-honeypot"
+                   type="text"
+                   name="website"
+                   tabindex="-1"
+                   autocomplete="off"
+                   aria-hidden="true">
+
+            <button type="submit"
+                    class="review-submit">
+                Отправить отзыв
+            </button>
+
+        </form>
+
+    </section>
+
 </main>
+
+
+<!-- Переключение фото в галерее -->
+
+<script>
+    function selectGalleryImage(button) {
+
+        var image = document.getElementById('galleryImage');
+
+        if (!image) {
+            return;
+        }
+
+        image.src = button.getAttribute('data-image');
+
+        var thumbs = document.querySelectorAll('.gallery-thumb');
+
+        thumbs.forEach(function (thumb) {
+            thumb.classList.remove('is-active');
+        });
+
+        button.classList.add('is-active');
+    }
+</script>
+
+<!-- Отзывы: показ первых четырёх и кнопка «Показать ещё» -->
+<script th:src="@{/js/product-reviews.js(v=2)}" defer></script>
 
 </body>
 </html>

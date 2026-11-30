@@ -1,10 +1,11 @@
-```
-
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
 
     <title th:text="${productId == null}
         ? 'Создание товара — REMAR'
@@ -17,9 +18,8 @@
 
 <body>
 
-
-<header th:replace="~{fragments/admin-header :: adminHeader('products')}"></header>
-
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('products')}"></header>
 
 <main class="admin-container">
 
@@ -27,13 +27,30 @@
         ← Назад к товарам
     </a>
 
-    <h1 th:text="${productId == null}
-        ? 'Создание товара'
-        : 'Редактирование товара'">
-        Конструктор товаров
-    </h1>
+    <div class="admin-page-heading">
 
-    <p>Управление карточкой товара, тарифами и публикацией</p>
+        <div>
+            <h1 th:text="${productId == null}
+                ? 'Создание товара'
+                : 'Редактирование товара'">
+                Конструктор товаров
+            </h1>
+
+            <p>Управление карточкой товара, тарифами и публикацией</p>
+        </div>
+
+        <div th:if="${productId != null}">
+            <span class="status-badge"
+                  th:classappend="${product.published}
+                      ? ' status-active'
+                      : ' status-draft'"
+                  th:text="${product.published}
+                      ? 'Опубликован'
+                      : 'Черновик'">
+            </span>
+        </div>
+
+    </div>
 
     <div class="admin-success-message"
          th:if="${successMessage}"
@@ -57,51 +74,79 @@
 
         <div class="editor-field">
             <label for="name">Название товара *</label>
+
             <input id="name" type="text"
                    th:field="*{name}"
-                   maxlength="255" required>
+                   maxlength="255"
+                   placeholder="Например, ChatGPT Plus"
+                   required>
 
             <span class="field-error"
                   th:if="${#fields.hasErrors('name')}"
                   th:errors="*{name}"></span>
         </div>
 
-        <div class="editor-field">
-            <label for="slug">URL товара (slug) *</label>
-            <input id="slug" type="text"
-                   th:field="*{slug}"
-                   maxlength="255"
-                   placeholder="chatgpt-plus"
-                   required>
+        <div class="editor-row">
 
-            <small>Латинские буквы, цифры и дефисы.</small>
+            <div class="editor-field">
+                <label for="slug">URL товара (slug) *</label>
 
-            <span class="field-error"
-                  th:if="${#fields.hasErrors('slug')}"
-                  th:errors="*{slug}"></span>
-        </div>
+                <input id="slug" type="text"
+                       th:field="*{slug}"
+                       maxlength="255"
+                       placeholder="chatgpt-plus"
+                       required>
 
-        <div class="editor-field">
-            <label for="categoryId">Категория *</label>
+                <small>
+                    Латинские буквы, цифры и дефисы.
+                    Изменение slug меняет адрес страницы товара.
+                </small>
 
-            <select id="categoryId"
-                    th:field="*{categoryId}" required>
-                <option value="">Выберите категорию</option>
-                <option th:each="category : ${categories}"
-                        th:value="${category.id}"
-                        th:text="${category.name}"></option>
-            </select>
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('slug')}"
+                      th:errors="*{slug}"></span>
+            </div>
 
-            <span class="field-error"
-                  th:if="${#fields.hasErrors('categoryId')}"
-                  th:errors="*{categoryId}"></span>
+            <div class="editor-field">
+                <label for="categoryId">Категория *</label>
+
+                <select id="categoryId"
+                        th:field="*{categoryId}"
+                        required>
+                    <option value="">Выберите категорию</option>
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"></option>
+                </select>
+
+                <small th:if="${#lists.isEmpty(categories)}">
+                    Категорий пока нет —
+                    <a th:href="@{/admin/categories/new}">
+                        создайте категорию
+                    </a>.
+                </small>
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('categoryId')}"
+                      th:errors="*{categoryId}"></span>
+            </div>
+
         </div>
 
         <div class="editor-field">
             <label for="description">Краткое описание</label>
+
             <textarea id="description"
                       th:field="*{description}"
-                      rows="5" maxlength="2000"></textarea>
+                      rows="4" maxlength="2000"
+                      placeholder="Одно-два предложения для карточки в каталоге"></textarea>
+
+            <small>
+                Показывается в карточке товара и в результатах поиска.
+                <span class="editor-counter"
+                      id="descriptionCounter"></span>
+            </small>
 
             <span class="field-error"
                   th:if="${#fields.hasErrors('description')}"
@@ -115,13 +160,112 @@
 
             <textarea id="descriptionContent"
                       th:field="*{descriptionContent}"
-                      rows="14" maxlength="30000"></textarea>
+                      rows="12" maxlength="30000"></textarea>
 
-            <small>Отображается в разделе «О товаре».</small>
+            <small>
+                Отображается в разделе «О товаре».
+                Обязательно для публикации.
+                <span class="editor-counter"
+                      id="descriptionContentCounter"></span>
+            </small>
 
             <span class="field-error"
                   th:if="${#fields.hasErrors('descriptionContent')}"
                   th:errors="*{descriptionContent}"></span>
+        </div>
+
+        <!-- ФОТОГРАФИИ -->
+
+        <h2>Фотографии</h2>
+
+        <div class="editor-field">
+            <label for="image">Главное фото</label>
+
+            <input type="file"
+                   id="image"
+                   name="image"
+                   accept="image/png,image/jpeg,image/webp">
+
+            <small>
+                PNG, JPG или WebP, до 5 МБ.
+                Главное фото показывается в карточке каталога
+                и первым в галерее товара. Новый файл заменит
+                текущее главное фото.
+            </small>
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('image')}"
+                  th:errors="*{image}"></span>
+        </div>
+
+        <div class="editor-field">
+            <label for="images">Фотографии галереи</label>
+
+            <input type="file"
+                   id="images"
+                   name="images"
+                   multiple
+                   accept="image/png,image/jpeg,image/webp">
+
+            <small>
+                Можно выбрать сразу несколько файлов (до 10) —
+                они добавятся в галерею в порядке выбора.
+                Галерея листается в карточке товара.
+            </small>
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('images')}"
+                  th:errors="*{images}"></span>
+
+            <p class="editor-preview-hint">
+                Фото обязательны для публикации: без них
+                товар останется черновиком.
+            </p>
+        </div>
+
+        <!-- ХИТЫ ПРОДАЖ -->
+
+        <div class="editor-bestseller-section">
+            <h2>Хиты продаж</h2>
+
+            <p class="editor-seo-description">
+                Товар из этой подборки показывается на главной странице
+                между категориями и каталогом. На витрине видны только
+                опубликованные товары с активным тарифом и ценой.
+            </p>
+
+            <label class="editor-checkbox">
+                <input type="checkbox"
+                       th:field="*{bestseller}">
+
+                <span>
+                    Показывать товар в блоке «Хит продаж»
+                </span>
+            </label>
+
+            <div class="editor-field">
+                <label for="bestsellerOrder">
+                    Порядок в подборке
+                </label>
+
+                <input id="bestsellerOrder"
+                       type="number"
+                       th:field="*{bestsellerOrder}"
+                       min="1"
+                       max="999"
+                       inputmode="numeric">
+
+                <small>
+                    Меньшее число показывается раньше. Например,
+                    товар с порядком 1 будет первым, с порядком 2 —
+                    вторым. На десктопе видно четыре карточки,
+                    остальные открываются стрелками.
+                </small>
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('bestsellerOrder')}"
+                      th:errors="*{bestsellerOrder}"></span>
+            </div>
         </div>
 
         <!-- SEO -->
@@ -130,16 +274,23 @@
             <h2>SEO-настройки</h2>
 
             <p class="editor-seo-description">
-                Настройки отображения в поисковых системах.
+                Заголовок и описание для поисковых систем.
+                Если поля не заполнены, используются название
+                и краткое описание товара.
             </p>
 
             <div class="editor-field">
                 <label for="seoTitle">SEO-заголовок</label>
+
                 <input id="seoTitle" type="text"
                        th:field="*{seoTitle}"
                        maxlength="255">
 
-                <small>Рекомендуется 50–60 символов.</small>
+                <small>
+                    Рекомендуется 50–60 символов.
+                    <span class="editor-counter"
+                          id="seoTitleCounter"></span>
+                </small>
 
                 <span class="field-error"
                       th:if="${#fields.hasErrors('seoTitle')}"
@@ -153,29 +304,15 @@
                           th:field="*{seoDescription}"
                           rows="4" maxlength="500"></textarea>
 
-                <small>Рекомендуется 140–160 символов.</small>
+                <small>
+                    Рекомендуется 140–160 символов.
+                    <span class="editor-counter"
+                          id="seoDescriptionCounter"></span>
+                </small>
 
                 <span class="field-error"
                       th:if="${#fields.hasErrors('seoDescription')}"
                       th:errors="*{seoDescription}"></span>
-            </div>
-        </div>
-
-        <!-- ИЗОБРАЖЕНИЕ -->
-
-        <div class="editor-field">
-            <label for="image">Изображение товара</label>
-
-            <input type="file"
-                   id="image" name="image"
-                   accept="image/png,image/jpeg,image/webp">
-
-            <small>PNG, JPG или WebP. До 5 МБ.</small>
-
-            <div class="product-image-preview"
-                 th:if="${currentImageUrl != null}">
-                <img th:src="${currentImageUrl}"
-                     alt="Текущее изображение">
             </div>
         </div>
 
@@ -189,7 +326,9 @@
             </a>
 
             <a th:if="${productId != null}"
-               th:href="@{/admin/products/{id}/preview(id=${productId})}"
+               th:href="@{/admin/products/{id}/preview(
+                   id=${productId}
+               )}"
                target="_blank"
                rel="noopener noreferrer"
                class="editor-preview-button">
@@ -203,14 +342,94 @@
                         : 'Сохранить изменения'">
                 Сохранить
             </button>
+
         </div>
 
         <p class="editor-preview-hint"
            th:if="${productId != null}">
             Предпросмотр показывает последние сохранённые изменения.
+            Не забудьте сохранить форму.
         </p>
 
     </form>
+
+
+    <!-- ГАЛЕРЕЯ -->
+
+    <section class="constructor-section"
+             th:if="${productId != null}"
+             id="gallery">
+
+        <div class="constructor-section-heading">
+
+            <div>
+                <h2>Галерея товара</h2>
+                <p>
+                    Фото листаются в карточке товара,
+                    главное открывается первым
+                </p>
+            </div>
+
+        </div>
+
+        <div class="admin-gallery"
+             th:if="${!#lists.isEmpty(currentImages)}">
+
+            <figure class="admin-gallery-item"
+                    th:each="image, status : ${currentImages}"
+                    th:classappend="${status.first} ? ' is-main' : ''">
+
+                <span class="admin-gallery-badge"
+                      th:if="${status.first}">
+                    Главное
+                </span>
+
+                <img th:src="${image.url}"
+                     th:alt="|Фото товара ${status.count}|"
+                     loading="lazy">
+
+                <figcaption class="admin-gallery-actions">
+
+                    <form th:unless="${status.first}"
+                          th:action="@{/admin/products/{pid}/images/{iid}/main(
+                              pid=${productId}, iid=${image.id}
+                          )}"
+                          method="post">
+
+                        <button type="submit"
+                                class="admin-enable-button">
+                            Сделать главной
+                        </button>
+
+                    </form>
+
+                    <form th:action="@{/admin/products/{pid}/images/{iid}/delete(
+                              pid=${productId}, iid=${image.id}
+                          )}"
+                          method="post"
+                          onsubmit="return confirm('Удалить фото из галереи?')">
+
+                        <button type="submit"
+                                class="admin-disable-button">
+                            Удалить
+                        </button>
+
+                    </form>
+
+                </figcaption>
+
+            </figure>
+
+        </div>
+
+        <p class="admin-empty"
+           th:if="${#lists.isEmpty(currentImages)}">
+            В галерее пока нет фото. Загрузите главное фото
+            и файлы галереи в форме выше и сохраните товар.
+        </p>
+
+    </section>
+
 
     <!-- ТАРИФЫ -->
 
@@ -219,18 +438,27 @@
              id="tariffs">
 
         <div class="constructor-section-heading">
+
             <div>
                 <h2>Тарифы и цены</h2>
                 <p>Управление вариантами покупки товара</p>
             </div>
 
             <a class="admin-create-button"
-               th:href="@{/admin/products/{id}/variants/new(id=${productId})}">
+               th:href="@{/admin/products/{id}/variants/new(
+                   id=${productId}
+               )}">
                 + Добавить тариф
             </a>
+
         </div>
 
+        <div class="admin-success-message"
+             th:if="${tariffMessage}"
+             th:text="${tariffMessage}"></div>
+
         <div class="admin-table-wrapper">
+
             <table class="admin-table">
 
                 <thead>
@@ -245,12 +473,15 @@
                 <tbody>
 
                 <tr th:each="variant : ${variants}">
-                    <td th:text="${variant.name}">
-                        Basic — 1 месяц
-                    </td>
 
                     <td>
-                        <span th:text="${variant.price}">990</span> ₽
+                        <strong th:text="${variant.name}">
+                            Basic — 1 месяц
+                        </strong>
+                    </td>
+
+                    <td th:text="|${variant.price} ₽|">
+                        990 ₽
                     </td>
 
                     <td>
@@ -287,6 +518,7 @@
                                         onclick="return confirm('Отключить тариф?')">
                                     Отключить
                                 </button>
+
                             </form>
 
                             <form th:unless="${variant.active}"
@@ -300,24 +532,31 @@
                                         class="admin-enable-button">
                                     Включить
                                 </button>
+
                             </form>
 
                         </div>
                     </td>
+
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(variants)}">
                     <td colspan="4" class="admin-empty">
-                        Тарифов пока нет. Добавьте первый тариф.
+                        Тарифов пока нет.
+                        Добавьте первый тариф — без него
+                        товар нельзя опубликовать.
                     </td>
                 </tr>
 
                 </tbody>
             </table>
+
         </div>
+
     </section>
 
-    <!-- ПУБЛИКАЦИЯ ТОВАРА -->
+
+    <!-- ПУБЛИКАЦИЯ -->
 
     <section class="constructor-section"
              th:if="${productId != null}">
@@ -333,31 +572,149 @@
             <p>
                 Статус:
                 <strong th:text="${product.published}
-                    ? 'Опубликован' : 'Черновик'"></strong>
+                    ? 'Опубликован'
+                    : 'Черновик'"></strong>
+            </p>
+
+            <p>
+                Активных тарифов:
+                <strong th:text="${activeVariantCount}">0</strong>
             </p>
         </div>
 
+        <div class="admin-error-message"
+             th:if="${publishError}"
+             th:text="${publishError}"></div>
+
+        <!-- ЧЕК-ЛИСТ ГОТОВНОСТИ -->
+
+        <ul class="admin-ready-list">
+
+            <li class="admin-ready-item"
+                th:classappend="${hasProductName}
+                    ? ' is-ok' : ' is-missing'">
+                <span class="admin-ready-mark"
+                      th:text="${hasProductName} ? '✓' : '✕'"></span>
+                Название товара
+            </li>
+
+            <li class="admin-ready-item"
+                th:classappend="${hasProductImage}
+                    ? ' is-ok' : ' is-missing'">
+                <span class="admin-ready-mark"
+                      th:text="${hasProductImage} ? '✓' : '✕'"></span>
+                Изображение товара
+            </li>
+
+            <li class="admin-ready-item"
+                th:classappend="${hasProductDescription}
+                    ? ' is-ok' : ' is-missing'">
+                <span class="admin-ready-mark"
+                      th:text="${hasProductDescription} ? '✓' : '✕'"></span>
+                Подробное описание
+            </li>
+
+            <li class="admin-ready-item"
+                th:classappend="${hasActiveVariant}
+                    ? ' is-ok' : ' is-missing'">
+                <span class="admin-ready-mark"
+                      th:text="${hasActiveVariant} ? '✓' : '✕'"></span>
+                Хотя бы один активный тариф
+            </li>
+
+        </ul>
+
         <div class="constructor-management-actions">
+
             <form th:unless="${product.published}"
-                  th:action="@{/admin/products/{id}/publish(id=${productId})}"
+                  th:action="@{/admin/products/{id}/publish(
+                      id=${productId}
+                  )}"
                   method="post">
-                <button class="admin-publish-button" type="submit">
+
+                <button class="admin-publish-button"
+                        type="submit"
+                        th:disabled="${!readyToPublish}">
                     Опубликовать
                 </button>
+
             </form>
 
             <form th:if="${product.published}"
-                  th:action="@{/admin/products/{id}/unpublish(id=${productId})}"
+                  th:action="@{/admin/products/{id}/unpublish(
+                      id=${productId}
+                  )}"
                   method="post">
+
                 <button class="admin-unpublish-button"
                         type="submit"
                         onclick="return confirm('Снять товар с публикации?')">
                     Снять с публикации
                 </button>
+
             </form>
+
+            <a class="admin-cancel-button"
+               th:href="@{/admin/products/{id}/preview(
+                   id=${productId}
+               )}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Предпросмотр
+            </a>
+
+            <a class="admin-cancel-button"
+               th:if="${product.published}"
+               th:href="@{/product/{slug}(slug=${product.slug})}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Открыть на сайте
+            </a>
+
         </div>
+
+        <p class="admin-hint"
+           th:unless="${readyToPublish}">
+            Кнопка публикации станет активной,
+            когда все пункты чек-листа будут выполнены.
+            Не забудьте сохранить изменения формы.
+        </p>
+
     </section>
 
 </main>
+
+
+<!-- Счётчики символов в полях -->
+
+<script>
+    (function () {
+
+        function bindCounter(inputId, outputId, max) {
+
+            var input = document.getElementById(inputId);
+            var output = document.getElementById(outputId);
+
+            if (!input || !output) {
+                return;
+            }
+
+            var update = function () {
+                output.textContent =
+                    input.value.length + ' / ' + max + ' символов';
+            };
+
+            input.addEventListener('input', update);
+            update();
+        }
+
+        bindCounter('description', 'descriptionCounter', 2000);
+        bindCounter('descriptionContent', 'descriptionContentCounter', 30000);
+        bindCounter('seoTitle', 'seoTitleCounter', 255);
+        bindCounter('seoDescription', 'seoDescriptionCounter', 500);
+
+    })();
+</script>
+
 </body>
 </html>

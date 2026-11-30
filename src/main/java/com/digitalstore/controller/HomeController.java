@@ -1,9 +1,11 @@
 
 package com.digitalstore.controller;
 
+import com.digitalstore.dto.ReviewSummary;
 import com.digitalstore.entity.Category;
 import com.digitalstore.entity.Product;
 import com.digitalstore.service.CategoryService;
+import com.digitalstore.service.ProductReviewService;
 import com.digitalstore.service.ProductService;
 
 import org.springframework.stereotype.Controller;
@@ -21,13 +23,16 @@ public class HomeController {
 
     private final CategoryService categoryService;
     private final ProductService productService;
+    private final ProductReviewService reviewService;
 
     public HomeController(
             CategoryService categoryService,
-            ProductService productService
+            ProductService productService,
+            ProductReviewService reviewService
     ) {
         this.categoryService = categoryService;
         this.productService = productService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/")
@@ -98,6 +103,41 @@ public class HomeController {
             );
         }
 
+        // «Хит продаж» показываем только на главной:
+        // без выбранной категории и без поискового запроса.
+        List<Product> bestsellerProducts =
+                categoryId == null && searchQuery.isBlank()
+                        ? productService.getBestsellerProducts()
+                        : List.of();
+
+        Map<Long, BigDecimal> bestsellerMinimumPrices = new HashMap<>();
+
+        for (Product product : bestsellerProducts) {
+
+            bestsellerMinimumPrices.put(
+                    product.getId(),
+                    productService.getMinimumPrice(product.getId())
+            );
+        }
+
+        Map<Long, ReviewSummary> bestsellerReviewSummaries =
+                bestsellerProducts.isEmpty()
+                        ? Map.of()
+                        : reviewService.getSummaries(
+                                bestsellerProducts.stream()
+                                        .map(Product::getId)
+                                        .toList()
+                        );
+
+        // Сводка опубликованных отзывов по всем карточкам
+        // одним запросом.
+        Map<Long, ReviewSummary> reviewSummaries =
+                reviewService.getSummaries(
+                        products.stream()
+                                .map(Product::getId)
+                                .toList()
+                );
+
         model.addAttribute(
                 "categories",
                 categoryService.getAllCategories()
@@ -105,6 +145,16 @@ public class HomeController {
 
         model.addAttribute("products", products);
         model.addAttribute("minimumPrices", minimumPrices);
+        model.addAttribute("reviewSummaries", reviewSummaries);
+        model.addAttribute("bestsellerProducts", bestsellerProducts);
+        model.addAttribute(
+                "bestsellerMinimumPrices",
+                bestsellerMinimumPrices
+        );
+        model.addAttribute(
+                "bestsellerReviewSummaries",
+                bestsellerReviewSummaries
+        );
         model.addAttribute("selectedCategory", selectedCategory);
         model.addAttribute("searchQuery", searchQuery);
 

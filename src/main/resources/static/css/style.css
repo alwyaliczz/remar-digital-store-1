@@ -2332,3 +2332,1921 @@ html { scroll-behavior: smooth; }
         transform: none;
     }
 }
+
+/* ==========================================
+   REMAR — ДОРАБОТКА АДМИН-ПАНЕЛИ
+   (список товаров, конструктор, категории)
+   ========================================== */
+
+/* Шапка: группа действий справа */
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-store-link {
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #bcbccc;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.admin-store-link:hover {
+    background: #292535;
+    color: #ffffff;
+}
+
+/* Панель поиска и фильтра в списке товаров */
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+
+    padding: 24px;
+    margin: 24px 0 16px;
+
+    background: #181820;
+    border: 1px solid #30303c;
+    border-radius: 12px;
+}
+
+.admin-toolbar-search,
+.admin-toolbar-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-toolbar-search {
+    flex: 2;
+    min-width: 230px;
+}
+
+.admin-toolbar-filter {
+    flex: 1;
+    min-width: 180px;
+}
+
+.admin-toolbar label,
+.admin-review-generator-form label {
+    color: #d8d8e4;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.admin-toolbar input,
+.admin-toolbar select,
+.admin-review-generator-form input,
+.admin-review-generator-form select {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+
+    background: #101017;
+    color: #ffffff;
+
+    border: 1px solid #383848;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.admin-toolbar input:focus,
+.admin-toolbar select:focus,
+.admin-review-generator-form input:focus,
+.admin-review-generator-form select:focus {
+    outline: none;
+    border-color: #a995ff;
+}
+
+.admin-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-toolbar-actions .admin-create-button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+/* Счётчик найденных товаров */
+
+.admin-list-summary {
+    margin: 18px 0;
+    color: #aaaabb;
+    font-size: 14px;
+}
+
+.admin-list-summary strong {
+    color: #ffffff;
+}
+
+/* Ячейка товара в списке */
+
+.admin-products-table td {
+    vertical-align: middle;
+}
+
+.admin-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 220px;
+}
+
+.admin-product-thumb {
+    flex: 0 0 auto;
+
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border: 1px solid #333344;
+    border-radius: 10px;
+    background: #101116;
+
+    color: #6f7082;
+    font-size: 10px;
+    text-align: center;
+}
+
+.admin-product-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.admin-product-info strong {
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.admin-product-slug {
+    color: #9a9aad;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.admin-product-id {
+    color: #6f7082;
+    font-size: 11px;
+}
+
+
+/* Тарифы в строке списка */
+
+.admin-variant-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.admin-variant-summary strong {
+    color: #ffffff;
+}
+
+.admin-price-from {
+    color: #cbb7ff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-muted {
+    color: #8a8a9c;
+    font-size: 13px;
+}
+
+/* Значок черновика */
+
+.status-draft {
+    background: #2c2c38;
+    color: #b9b9cc;
+}
+
+/* Значок ожидания оплаты */
+
+.status-pending {
+    background: #3a3320;
+    color: #f3d38a;
+}
+
+/* Ссылка на список товаров категории */
+
+.admin-count-link {
+    color: #cbb7ff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-count-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Две колонки в конструкторе товара */
+
+.editor-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+}
+
+/* Счётчик символов */
+
+.editor-counter {
+    color: #8a8a9c;
+    white-space: nowrap;
+}
+
+/* Подсказка на всю ширину */
+
+.admin-hint {
+    margin: 16px 0 0;
+    color: #a5a5b7;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Чек-лист готовности к публикации */
+
+.admin-ready-list {
+    list-style: none;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+
+    margin: 18px 0 0;
+    padding: 0;
+}
+
+.admin-ready-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 14px;
+
+    border: 1px solid #333344;
+    border-radius: 9px;
+    background: #191922;
+
+    color: #bcbccc;
+    font-size: 14px;
+}
+
+.admin-ready-item.is-ok {
+    border-color: #36624b;
+    color: #9be6ba;
+}
+
+.admin-ready-item.is-missing {
+    border-color: #4a3a24;
+    color: #f0c48a;
+}
+
+.admin-ready-mark {
+    font-weight: 700;
+}
+
+/* Неактивная кнопка публикации */
+
+.admin-publish-button:disabled {
+    background: #2a2f2c;
+    border-color: #3c4a42;
+    color: #8fa79a;
+    cursor: not-allowed;
+}
+
+/* Адаптивность новых блоков */
+
+@media (max-width: 900px) {
+    .editor-row {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-ready-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .admin-toolbar-search,
+    .admin-toolbar-filter {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-toolbar-actions {
+        flex-wrap: wrap;
+    }
+
+    .admin-header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .admin-variant-summary {
+        white-space: normal;
+    }
+}
+
+/* ==========================================
+   REMAR — КАРТОЧКИ КАТАЛОГА
+   (фото, категория, короткое описание, цена)
+   ========================================== */
+
+.products-section .products {
+    gap: 22px;
+    align-items: stretch;
+}
+
+.product-card {
+    background:
+        linear-gradient(180deg, #201f2b 0%, #16151e 100%);
+    border: 1px solid #2f2e3d;
+    border-radius: 18px;
+    overflow: hidden;
+
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover {
+    border-color: #8b5cf6;
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+}
+
+/* Фото товара */
+
+.product-card .product-image {
+    position: relative;
+
+    width: 100%;
+    height: auto;
+    max-height: none;
+
+    /* Фото из выгрузки Маркета — 3:4. Бокс повторяет
+       пропорции, чтобы кадр не обрезался по краям. */
+    aspect-ratio: 3 / 4;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            #2c2839 0%,
+            #17161f 72%
+        );
+}
+
+.product-card .product-image::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(12, 11, 18, 0) 62%,
+            rgba(12, 11, 18, 0.55) 100%
+        );
+
+    pointer-events: none;
+}
+
+.product-card .product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    /* contain: фото вписывается целиком, ничего не срезается */
+    object-fit: contain;
+
+    transition: transform 0.35s ease;
+}
+
+.product-card:hover .product-image img {
+    transform: none;
+}
+
+/* Текстовая часть карточки */
+
+.product-card .product-content {
+    padding: 20px 20px 22px;
+}
+
+.product-category {
+    display: inline-block;
+    align-self: flex-start;
+
+    margin-bottom: 10px;
+    padding: 4px 10px;
+
+    background: #241d35;
+    border: 1px solid #453362;
+    border-radius: 999px;
+
+    color: #c4a9ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.product-content h3 {
+    margin: 0 0 10px;
+
+    color: #ffffff;
+    font-size: 19px;
+    line-height: 1.35;
+
+    overflow-wrap: anywhere;
+}
+
+.product-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    overflow: hidden;
+
+    margin: 0;
+    flex: 1;
+}
+
+.product-card .product-price {
+    margin: 18px 0 14px;
+}
+
+.product-card .product-button {
+    margin-top: auto;
+    border-radius: 10px;
+}
+
+
+/* ==========================================
+   REMAR — ГАЛЕРЕЯ НА СТРАНИЦЕ ТОВАРА
+   ========================================== */
+
+.details-gallery {
+    width: 100%;
+    min-width: 0;
+}
+
+.details-gallery .details-image {
+    width: 100%;
+    max-width: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            #2c2839 0%,
+            #17161f 74%
+        );
+
+    border: 1px solid #2f2e3d;
+    border-radius: 18px;
+}
+
+.details-gallery .details-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+
+    object-fit: contain;
+
+    border-radius: 0;
+}
+
+.gallery-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 12px;
+}
+
+.gallery-thumb {
+    width: 76px;
+    height: 76px;
+
+    padding: 0;
+    overflow: hidden;
+
+    background: #16151d;
+    border: 1px solid #35344a;
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-thumb:hover {
+    border-color: #8b5cf6;
+    transform: translateY(-2px);
+}
+
+.gallery-thumb.is-active {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35);
+}
+
+/* ==========================================
+   HTML-описание из выгрузки Маркета
+   ========================================== */
+
+.product-description-content {
+    white-space: normal;
+}
+
+.product-description-content p {
+    margin: 0 0 14px;
+}
+
+.product-description-content h2,
+.product-description-content h3,
+.product-description-content h4 {
+    margin: 26px 0 12px;
+
+    color: #ffffff;
+    line-height: 1.35;
+}
+
+.product-description-content h2 { font-size: 23px; }
+.product-description-content h3 { font-size: 19px; }
+.product-description-content h4 { font-size: 17px; }
+
+.product-description-content ul,
+.product-description-content ol {
+    margin: 0 0 16px;
+    padding-left: 24px;
+}
+
+.product-description-content li {
+    margin-bottom: 8px;
+}
+
+.product-description-content strong,
+.product-description-content b {
+    color: #ffffff;
+}
+
+.product-description-content a {
+    color: #b79bff;
+}
+
+.product-description-content img {
+    max-width: 100%;
+    height: auto;
+
+    border-radius: 10px;
+}
+
+.product-description-content blockquote {
+    margin: 0 0 16px;
+    padding: 12px 18px;
+
+    background: #1b1a24;
+    border-left: 3px solid #6d4fa0;
+    border-radius: 8px;
+
+    color: #c7c7d4;
+}
+
+.product-description-content table {
+    width: 100%;
+    margin-bottom: 16px;
+
+    border-collapse: collapse;
+}
+
+.product-description-content th,
+.product-description-content td {
+    padding: 8px 12px;
+
+    border: 1px solid #333344;
+
+    text-align: left;
+    vertical-align: top;
+}
+
+/* ==========================================
+   ГАЛЕРЕЯ В КОНСТРУКТОРЕ ТОВАРА
+   ========================================== */
+
+.admin-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin: 18px 0 0;
+}
+
+.admin-gallery-item {
+    position: relative;
+
+    width: 150px;
+    margin: 0;
+    overflow: hidden;
+
+    background: #101116;
+    border: 1px solid #333344;
+    border-radius: 12px;
+}
+
+.admin-gallery-item.is-main {
+    border-color: #6d4fa0;
+}
+
+.admin-gallery-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.admin-gallery-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+
+    padding: 3px 8px;
+
+    background: #6d4fa0;
+    border-radius: 999px;
+
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.admin-gallery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    padding: 8px;
+}
+
+.admin-gallery-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.admin-gallery-actions button,
+.admin-gallery-actions a {
+    padding: 6px 9px;
+
+    background: #262435;
+    border: 1px solid #3a3850;
+    border-radius: 7px;
+
+    color: #cdc6e4;
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.admin-gallery-actions button:hover,
+.admin-gallery-actions a:hover {
+    background: #332f4a;
+    color: #ffffff;
+}
+
+/* ==========================================
+   АДАПТИВНОСТЬ КАРТОЧЕК И ГАЛЕРЕИ
+   ========================================== */
+
+@media (max-width: 768px) {
+    .product-card .product-image {
+        aspect-ratio: 4 / 5;
+    }
+
+    .details-gallery .details-image {
+        aspect-ratio: 4 / 3;
+    }
+
+    .gallery-thumb {
+        width: 64px;
+        height: 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card .product-image img,
+    .gallery-thumb {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* ==========================================
+   ОТЗЫВЫ
+   ========================================== */
+
+.reviews-section {
+    margin-top: 55px;
+    padding-top: 30px;
+    border-top: 1px solid #30313c;
+    scroll-margin-top: 24px;
+}
+
+.reviews-section [hidden] {
+    display: none !important;
+}
+
+.reviews-heading {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    margin-bottom: 22px;
+}
+
+.reviews-title {
+    margin-right: auto;
+}
+
+.reviews-title h2 {
+    margin: 6px 0 0;
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.reviews-summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #aeb0bf;
+    font-size: 13px;
+}
+
+.reviews-average {
+    color: #ffffff;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.reviews-count {
+    color: #aeb0bf;
+    white-space: nowrap;
+}
+
+.reviews-write-link {
+    padding: 10px 16px;
+
+    background: #34304b;
+    border: 1px solid #51476c;
+    border-radius: 9px;
+
+    color: #cbb0ff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.reviews-write-link:hover {
+    background: #453b66;
+    border-color: #6d5a94;
+}
+
+.reviews-write-link:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+}
+
+/* Звёзды */
+
+.review-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+
+    color: #4a4757;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.review-star.is-filled {
+    color: #f5c451;
+}
+
+/* Список отзывов */
+
+.review-list {
+    display: grid;
+    gap: 10px;
+}
+
+.review-item {
+    padding: 17px 20px;
+
+    background: #1b1a24;
+    border: 1px solid #2f2e3d;
+    border-radius: 13px;
+}
+
+.review-item-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.review-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+
+    width: 38px;
+    height: 38px;
+
+    background: #2a2936;
+    border: 1px solid #3b394b;
+    border-radius: 50%;
+
+    color: #a9a3bb;
+}
+
+.review-item-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.review-author-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.review-author-name {
+    color: #ece9f5;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.review-stars-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.review-date {
+    margin-left: auto;
+    color: #8f899e;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.review-text {
+    margin: 9px 0 0;
+
+    color: #d8d6e0;
+    font-size: 14px;
+    line-height: 1.55;
+
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.review-tariff {
+    display: inline-block;
+    padding: 4px 10px;
+
+    background: #241d35;
+    border: 1px solid #453362;
+    border-radius: 999px;
+
+    color: #c4a9ff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.reviews-more {
+    display: inline-flex;
+    margin-top: 16px;
+    padding: 10px 16px;
+
+    background: #292a36;
+    border: 1px solid #404151;
+    border-radius: 9px;
+
+    color: #d5d5df;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.reviews-more:hover {
+    background: #353646;
+}
+
+.reviews-more:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+}
+
+.reviews-empty {
+    margin: 0;
+    color: #8f899e;
+    font-size: 14px;
+}
+
+/* Галочка «Проверенный заказ» */
+
+.review-verified {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+
+    width: 17px;
+    height: 17px;
+
+    background: #16382c;
+    border: 1px solid #2d6a52;
+    border-radius: 50%;
+
+    color: #6ee7b7;
+
+    cursor: default;
+}
+
+.review-verified:focus-visible {
+    outline: 2px solid #6ee7b7;
+    outline-offset: 2px;
+}
+
+.review-verified-tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 7px);
+    z-index: 6;
+
+    padding: 6px 9px;
+
+    background: #0d1713;
+    border: 1px solid #37564a;
+    border-radius: 7px;
+
+    color: #c8f3dd;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translate(-50%, 4px);
+    transition:
+        opacity 0.15s,
+        transform 0.15s,
+        visibility 0.15s;
+}
+
+.review-verified-tip::after {
+    content: "";
+
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -4px;
+
+    border: 4px solid transparent;
+    border-top-color: #37564a;
+}
+
+.review-verified:hover .review-verified-tip,
+.review-verified:focus-visible .review-verified-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* Сообщения формы */
+
+.review-message {
+    margin: 0 0 18px;
+    padding: 12px 15px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.review-message.is-success {
+    background: #173d30;
+    border: 1px solid #2c6b52;
+    color: #9ff0c8;
+}
+
+.review-message.is-error {
+    background: #3b252d;
+    border: 1px solid #68404c;
+    color: #ffb3bd;
+}
+
+/* Форма отзыва */
+
+.review-form {
+    max-width: 620px;
+    margin-top: 26px;
+    padding: 22px;
+
+    background: #1b1a24;
+    border: 1px solid #2f2e3d;
+    border-radius: 14px;
+
+    scroll-margin-top: 24px;
+}
+
+.review-form h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.review-form-note {
+    margin: 0 0 18px;
+    color: #9d95ad;
+    font-size: 13px;
+}
+
+.review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.review-field > label {
+    color: #d8d6e0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.review-optional {
+    color: #8f899e;
+    font-weight: 400;
+}
+
+.review-field select,
+.review-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+
+    background: #101017;
+    border: 1px solid #383848;
+    border-radius: 9px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.review-field textarea {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.review-field select:focus,
+.review-field textarea:focus {
+    outline: none;
+    border-color: #8b5cf6;
+}
+
+.review-rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 2px;
+}
+
+.review-rating-input input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+.review-rating-input label {
+    color: #4a4757;
+    font-size: 27px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.review-rating-input input:checked ~ label,
+.review-rating-input label:hover,
+.review-rating-input label:hover ~ label {
+    color: #f5c451;
+}
+
+.review-rating-input input:focus-visible + label {
+    border-radius: 4px;
+    outline: 2px solid #c3a1ff;
+    outline-offset: 2px;
+}
+
+.review-honeypot {
+    position: absolute;
+    left: -9999px;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+}
+
+.review-submit {
+    padding: 12px 20px;
+
+    background: #8b5cf6;
+    border: 1px solid #8b5cf6;
+    border-radius: 9px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.review-submit:hover {
+    background: #7445e8;
+    border-color: #7445e8;
+}
+
+.review-submit:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+}
+
+/* Рейтинг в карточке каталога */
+
+.product-rating-line {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+
+    margin: 0 0 2px;
+
+    color: #9d95ad;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.product-rating-line .review-stars {
+    font-size: 12px;
+}
+
+.product-rating-line .review-star {
+    color: #3f3c4b;
+}
+
+.product-rating-line .review-star.is-filled {
+    color: #f5c451;
+}
+
+.product-rating-value {
+    color: #e7e1f1;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.product-rating-count {
+    color: #9d95ad;
+}
+
+.product-rating-line:hover .product-rating-count {
+    color: #c4a9ff;
+}
+
+.product-rating-line:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* Отзывы в админке */
+
+.admin-reviews-table td {
+    vertical-align: top;
+}
+
+.admin-review-counter {
+    margin-left: 16px;
+    color: #9d95ad;
+}
+
+.admin-review-counter strong {
+    color: #ffffff;
+}
+
+.admin-review-generator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+
+    padding: 24px;
+    margin: 20px 0;
+
+    background: #181820;
+    border: 1px solid #30303c;
+    border-radius: 12px;
+}
+
+.admin-review-generator-copy {
+    flex: 1 1 300px;
+}
+
+.admin-review-generator-copy h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.admin-review-generator-copy p {
+    margin: 0;
+    color: #9d95ad;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.admin-review-generator-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    flex: 2 1 460px;
+}
+
+.admin-review-generator-form .admin-toolbar-filter {
+    flex: 1 1 180px;
+}
+
+.admin-review-generator-form .admin-toolbar-actions {
+    padding-bottom: 1px;
+}
+
+.admin-review-generator-form .admin-create-button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.admin-review-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.admin-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.admin-review-actions form {
+    margin: 0;
+}
+
+.admin-review-actions .admin-edit-button,
+.admin-review-actions .admin-publish-button,
+.admin-review-actions .admin-unpublish-button,
+.admin-review-actions .admin-disable-button {
+    display: inline-block;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-review-actions .admin-publish-button,
+.admin-review-actions .admin-unpublish-button,
+.admin-review-actions .admin-disable-button {
+    cursor: pointer;
+}
+
+.admin-review-source {
+    margin: 0 0 10px;
+    color: #9d95ad;
+    font-size: 13px;
+}
+
+.admin-review-source strong {
+    color: #d8d6e0;
+}
+
+.admin-review-warning {
+    color: #f0ad74 !important;
+}
+
+.admin-form-group > select,
+.admin-form-group > textarea {
+    width: 100%;
+    padding: 13px 15px;
+
+    background: #111219;
+    border: 1px solid #414154;
+    border-radius: 9px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.admin-form-group > select:focus,
+.admin-form-group > textarea:focus {
+    outline: none;
+    border-color: #8b5cf6;
+}
+
+.admin-form-group > textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.admin-form-static {
+    padding: 13px 15px;
+
+    background: #17171f;
+    border: 1px dashed #414154;
+    border-radius: 9px;
+
+    color: #ece9f5;
+    font-size: 15px;
+}
+
+.admin-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    margin: 22px 0 0;
+    color: #aaaabb;
+    font-size: 13px;
+}
+
+.admin-pagination a {
+    padding: 8px 12px;
+
+    background: #292a36;
+    border: 1px solid #404151;
+    border-radius: 8px;
+
+    color: #d5d5df;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-pagination a:hover {
+    background: #353646;
+}
+
+.admin-pagination a.is-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.admin-pagination strong {
+    color: #ffffff;
+}
+
+.admin-review-product {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+}
+
+.admin-review-product a {
+    color: #c4a9ff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-review-product a:hover {
+    text-decoration: underline;
+}
+
+.admin-review-meta {
+    color: #8f899e;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.admin-review-text {
+    max-width: 380px;
+    margin: 0;
+
+    color: #d8d6e0;
+    font-size: 14px;
+    line-height: 1.55;
+
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.admin-review-date {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.admin-review-stars {
+    font-size: 14px;
+}
+
+/* Адаптивность отзывов */
+
+@media (max-width: 760px) {
+
+    .reviews-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .reviews-title {
+        margin-right: 0;
+    }
+
+    .reviews-title h2 {
+        font-size: 24px;
+    }
+
+    .reviews-summary {
+        flex-wrap: wrap;
+    }
+
+    .reviews-write-link {
+        width: 100%;
+        text-align: center;
+    }
+
+    .review-item {
+        padding: 15px 16px;
+    }
+
+    .review-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .review-date {
+        font-size: 11px;
+    }
+
+    .admin-review-generator {
+        padding: 18px;
+    }
+
+    .admin-review-generator-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-review-generator-form .admin-toolbar-filter {
+        flex: 1 1 auto;
+    }
+
+    .admin-pagination {
+        flex-wrap: wrap;
+    }
+
+    .review-form {
+        padding: 18px;
+    }
+
+    .admin-review-text {
+        max-width: none;
+        min-width: 200px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reviews-write-link,
+    .reviews-more,
+    .review-submit,
+    .review-rating-input label,
+    .review-verified-tip {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   REMAR — ХИТЫ ПРОДАЖ
+   ========================================== */
+
+.remar-bestsellers {
+    margin: 38px 0 6px;
+    padding: clamp(20px, 2.5vw, 30px);
+
+    border: 1px solid #443257;
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            circle at 8% 0%,
+            rgba(159, 94, 255, 0.18),
+            transparent 40%
+        ),
+        linear-gradient(150deg, #211a2c 0%, #17151f 64%);
+
+    scroll-margin-top: 90px;
+}
+
+.remar-bestsellers-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 18px;
+}
+
+.remar-bestsellers .remar-section-heading {
+    margin: 0;
+}
+
+.remar-bestsellers .remar-section-heading p {
+    max-width: 620px;
+    color: #b2aac0;
+}
+
+.remar-bestsellers-controls {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.remar-bestsellers-arrow {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    background: #2b2438;
+    border: 1px solid #5a4478;
+    border-radius: 12px;
+
+    color: #dbc7ff;
+    font-family: inherit;
+    font-size: 20px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s,
+        transform 0.2s;
+}
+
+.remar-bestsellers-arrow:hover:not(:disabled) {
+    background: #3a2c51;
+    border-color: #9b72d3;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.remar-bestsellers-arrow:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+}
+
+.remar-bestsellers-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.remar-bestsellers-arrow[hidden] {
+    display: none;
+}
+
+.remar-bestsellers-track {
+    --bestsellers-visible: 4;
+    --bestsellers-gap: 18px;
+
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns:
+        calc((100% - 3 * var(--bestsellers-gap)) / 4);
+    gap: var(--bestsellers-gap);
+    align-items: stretch;
+
+    padding: 8px 2px 18px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    overscroll-behavior-inline: contain;
+
+    scrollbar-width: none;
+}
+
+.remar-bestsellers-track::-webkit-scrollbar {
+    display: none;
+}
+
+.remar-bestsellers-track > .product-card {
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.remar-bestsellers-track:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 4px;
+    border-radius: 14px;
+}
+
+.remar-bestsellers-progress {
+    height: 4px;
+    margin: 2px 2px 0;
+    overflow: hidden;
+
+    background: #2b2736;
+    border-radius: 999px;
+}
+
+.remar-bestsellers-progress[hidden] {
+    display: none;
+}
+
+.remar-bestsellers-progress-thumb {
+    display: block;
+    width: 25%;
+    height: 100%;
+
+    background: linear-gradient(90deg, #8d57e9, #d0a6ff);
+    border-radius: inherit;
+
+    transform-origin: left center;
+    transition: transform 0.14s linear;
+}
+
+.remar-bestsellers-noscript {
+    margin: 12px 2px 0;
+    color: #a79fb8;
+    font-size: 13px;
+}
+
+
+/* Карточка в подборке */
+
+.product-card-bestseller {
+    border-color: #49375f;
+}
+
+.product-card-bestseller:hover {
+    border-color: #a276e8;
+}
+
+.product-bestseller-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 7px 5px 10px;
+
+    background: linear-gradient(135deg, #8a4ef0, #b36bff);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+
+    box-shadow: 0 8px 20px rgba(73, 27, 132, 0.45);
+}
+
+.product-bestseller-rank {
+    display: grid;
+    place-items: center;
+
+    min-width: 24px;
+    height: 20px;
+    padding: 0 4px;
+
+    background: rgba(22, 12, 37, 0.28);
+    border-radius: 7px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.product-card-bestseller .product-availability-badge {
+    left: auto;
+    right: 12px;
+    z-index: 3;
+}
+
+/* Админка: отметка в списке и поле формы */
+
+.admin-bestseller-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+
+    padding: 2px 7px;
+
+    background: #38284e;
+    border: 1px solid #70509b;
+    border-radius: 999px;
+
+    color: #e1c9ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.editor-bestseller-section {
+    margin-top: 34px;
+    padding: 22px;
+
+    background: #191821;
+    border: 1px solid #353144;
+    border-radius: 14px;
+}
+
+.editor-bestseller-section h2 {
+    margin-top: 0;
+}
+
+.editor-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin: 16px 0 18px;
+
+    color: #e6e1ee;
+    font-size: 14px;
+    line-height: 1.45;
+
+    cursor: pointer;
+}
+
+.editor-checkbox input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+
+    accent-color: #8b5cf6;
+}
+
+.editor-bestseller-section .editor-field {
+    max-width: 340px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 980px) {
+    .remar-bestsellers-track {
+        --bestsellers-visible: 2;
+        --bestsellers-gap: 16px;
+
+        grid-auto-columns:
+            calc((100% - var(--bestsellers-gap)) / 2);
+    }
+}
+
+@media (max-width: 640px) {
+    .remar-bestsellers {
+        margin: 30px 0 4px;
+        padding: 18px 16px;
+        border-radius: 18px;
+    }
+
+    .remar-bestsellers-heading {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .remar-bestsellers .remar-section-heading p {
+        font-size: 13px;
+    }
+
+    .remar-bestsellers-track {
+        --bestsellers-visible: 1;
+        --bestsellers-gap: 14px;
+
+        grid-auto-columns: 100%;
+    }
+
+    .remar-bestsellers-arrow {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .remar-bestsellers-arrow,
+    .remar-bestsellers-progress-thumb {
+        transition: none;
+    }
+}

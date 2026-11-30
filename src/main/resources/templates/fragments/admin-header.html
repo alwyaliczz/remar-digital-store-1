@@ -17,12 +17,33 @@
             </span>
         </div>
 
-        <form th:action="@{/logout}" method="post">
-            <button type="submit"
-                    class="admin-logout-button">
-                Выйти
-            </button>
-        </form>
+        <div class="admin-header-actions">
+
+            <!-- Быстрый переход на витрину -->
+
+            <a class="admin-store-link"
+               th:href="@{/}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Открыть сайт
+            </a>
+
+            <form th:action="@{/logout}" method="post">
+
+                <!-- CSRF-токен добавляем явно: диалект Thymeleaf
+                     для Spring Security в проекте не подключён -->
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit"
+                        class="admin-logout-button">
+                    Выйти
+                </button>
+            </form>
+
+        </div>
 
     </div>
 
@@ -32,24 +53,35 @@
 
         <a th:href="@{/admin/products}"
            th:classappend="${activePage == 'products'}
-           ? ' active' : ''">
+               ? ' active' : ''"
+           th:attr="aria-current=${activePage == 'products'
+               ? 'page' : null}">
             Товары
         </a>
 
         <a th:href="@{/admin/categories}"
            th:classappend="${activePage == 'categories'}
-           ? ' active' : ''">
+               ? ' active' : ''"
+           th:attr="aria-current=${activePage == 'categories'
+               ? 'page' : null}">
             Категории
         </a>
 
         <a th:href="@{/admin/orders}"
            th:classappend="${activePage == 'orders'}
-           ? ' active' : ''">
+               ? ' active' : ''"
+           th:attr="aria-current=${activePage == 'orders'
+               ? 'page' : null}">
             Заказы
         </a>
 
-    </nav>
-
+        <a th:href="@{/admin/reviews}"
+           th:classappend="${activePage == 'reviews'}
+               ? ' active' : ''"
+           th:attr="aria-current=${activePage == 'reviews'
+               ? 'page' : null}">
+            Отзывы
+        </a>
 
     </nav>
 

@@ -48,7 +48,9 @@
               th:classappend="${
                   order.status.name() == 'COMPLETED'
                       ? ' status-active'
-                      : ' status-inactive'
+                      : (order.status.name() == 'PENDING_PAYMENT'
+                          ? ' status-pending'
+                          : ' status-inactive')
               }"
               th:text="${
                   order.status.name() == 'COMPLETED'
@@ -157,7 +159,9 @@
             <div class="admin-order-detail-row">
                 <span>Товар</span>
 
-                <strong th:text="${order.productVariant.product.name}">
+                <!-- Историческое название на момент покупки -->
+
+                <strong th:text="${order.productName}">
                     ChatGPT Plus
                 </strong>
             </div>
@@ -165,7 +169,7 @@
             <div class="admin-order-detail-row">
                 <span>Тариф</span>
 
-                <strong th:text="${order.productVariant.name}">
+                <strong th:text="${order.variantName}">
                     Premium — 1 месяц
                 </strong>
             </div>

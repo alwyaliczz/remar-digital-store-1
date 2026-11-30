@@ -4,7 +4,6 @@ package com.digitalstore.controller;
 import com.digitalstore.dto.CategoryForm;
 import com.digitalstore.entity.Category;
 import com.digitalstore.repository.CategoryRepository;
-import com.digitalstore.repository.ProductRepository;
 import com.digitalstore.service.AdminCategoryService;
 
 import jakarta.validation.Valid;
@@ -15,7 +14,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -26,16 +24,13 @@ public class AdminCategoryController {
 
     private final AdminCategoryService categoryService;
     private final CategoryRepository categoryRepository;
-    private final ProductRepository productRepository;
 
     public AdminCategoryController(
             AdminCategoryService categoryService,
-            CategoryRepository categoryRepository,
-            ProductRepository productRepository
+            CategoryRepository categoryRepository
     ) {
         this.categoryService = categoryService;
         this.categoryRepository = categoryRepository;
-        this.productRepository = productRepository;
     }
 
     // Список категорий
@@ -45,16 +40,9 @@ public class AdminCategoryController {
         List<Category> categories =
                 categoryService.getAllCategories();
 
-        Map<Long, Long> productCounts = new HashMap<>();
-
-        for (Category category : categories) {
-            productCounts.put(
-                    category.getId(),
-                    productRepository.countByCategoryId(
-                            category.getId()
-                    )
-            );
-        }
+        // Количество товаров по категориям одним запросом
+        Map<Long, Long> productCounts =
+                categoryService.getProductCounts();
 
         model.addAttribute("categories", categories);
         model.addAttribute("productCounts", productCounts);
@@ -110,6 +98,15 @@ public class AdminCategoryController {
 
         model.addAttribute("categoryId", id);
 
+        // Сколько товаров привязано к категории:
+        // подсказываем администратору перед сменой slug.
+
+        model.addAttribute(
+                "productCount",
+                categoryService.getProductCounts()
+                        .getOrDefault(id, 0L)
+        );
+
         return "admin/category-form";
     }
 
@@ -130,6 +127,10 @@ public class AdminCategoryController {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("categoryId", id);
+            model.addAttribute(
+                    "productCount",
+                    categoryService.getProductCounts().getOrDefault(id, 0L)
+            );
             return "admin/category-form";
         }
 
@@ -155,14 +156,13 @@ public class AdminCategoryController {
 
             String name = form.getName().trim();
 
-            boolean duplicate = categoryService
-                    .getAllCategories()
-                    .stream()
-                    .anyMatch(category ->
-                            !category.getId().equals(currentId)
-                                    && category.getName()
-                                    .equalsIgnoreCase(name)
-                    );
+            // Проверка уникальности выполняется запросом,
+            // а не перебором всех категорий в памяти.
+
+            boolean duplicate = currentId == null
+                    ? categoryRepository.existsByNameIgnoreCase(name)
+                    : categoryRepository
+                            .existsByNameIgnoreCaseAndIdNot(name, currentId);
 
             if (duplicate) {
                 bindingResult.rejectValue(

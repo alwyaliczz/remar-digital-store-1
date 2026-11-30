@@ -38,6 +38,16 @@
         Заполните название и URL категории.
     </p>
 
+    <div class="admin-hint"
+         th:if="${categoryId != null
+             and productCount != null
+             and productCount > 0}">
+        В категории
+        <strong th:text="${productCount}">0</strong>
+        товаров. Изменение slug меняет адрес категории
+        в каталоге и на страницах товаров.
+    </div>
+
     <div class="admin-form-wrapper">
 
         <form th:object="${categoryForm}"

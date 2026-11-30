@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "products")
@@ -41,6 +43,16 @@ public class Product {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    // Галерея товара.
+    // Первое изображение (минимальный sortOrder) — главное.
+    @OneToMany(
+            mappedBy = "product",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @OrderBy("sortOrder ASC, id ASC")
+    private List<ProductImage> images = new ArrayList<>();
+
     // Доступность товара для покупки
     @Column(nullable = false)
     private Boolean active = true;
@@ -61,6 +73,15 @@ public class Product {
     @Column(nullable = false)
     private Boolean published = false;
 
+    // Товар входит в ручную подборку «Хит продаж»
+    @Column(nullable = false)
+    private Boolean bestseller = false;
+
+    // Порядок вывода в подборке «Хит продаж».
+    // Меньшее значение показывается раньше.
+    @Column(name = "bestseller_order", nullable = false)
+    private Integer bestsellerOrder = 10;
+
     // Дата создания
     @Column(
             name = "created_at",
@@ -78,4 +99,8 @@ public class Product {
             updatable = false
     )
     private LocalDateTime updatedAt;
+
+    // Когда для товара выполнялась первичная генерация отзывов
+    @Column(name = "reviews_seeded_at")
+    private LocalDateTime reviewsSeededAt;
 }
