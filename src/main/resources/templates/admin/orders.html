@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Управление заказами — REMAR</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- ОБЩАЯ ШАПКА АДМИНИСТРАТИВНОЙ ПАНЕЛИ -->
+
+<header th:replace="~{fragments/admin-header :: adminHeader('orders')}"></header>
+
+<main class="admin-container">
+
+    <!-- ==========================================
+         ЗАГОЛОВОК
+         ========================================== -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <a class="admin-back-link"
+               th:href="@{/admin/products}">
+                ← К управлению товарами
+            </a>
+
+            <h1>Управление заказами</h1>
+
+            <p>
+                Просмотр заказов и контроль оплаты
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         ПОИСК И ФИЛЬТРАЦИЯ
+         ========================================== -->
+
+    <form class="admin-order-filters"
+          th:action="@{/admin/orders}"
+          method="get">
+
+        <!-- ПОИСК -->
+
+        <div class="admin-order-search">
+
+            <label for="search">
+                Поиск заказа
+            </label>
+
+            <input type="text"
+                   id="search"
+                   name="search"
+                   th:value="${search}"
+                   placeholder="Номер заказа или email">
+
+        </div>
+
+        <!-- СТАТУС -->
+
+        <div class="admin-order-filter">
+
+            <label for="status">
+                Статус заказа
+            </label>
+
+            <select id="status" name="status">
+
+                <option value=""
+                        th:selected="${selectedStatus == null
+                            or selectedStatus == ''}">
+                    Все статусы
+                </option>
+
+                <option value="PENDING_PAYMENT"
+                        th:selected="${selectedStatus == 'PENDING_PAYMENT'}">
+                    Ожидает оплаты
+                </option>
+
+                <option value="COMPLETED"
+                        th:selected="${selectedStatus == 'COMPLETED'}">
+                    Оплачен
+                </option>
+
+                <option value="CANCELLED"
+                        th:selected="${selectedStatus == 'CANCELLED'}">
+                    Отменён
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- КНОПКИ -->
+
+        <div class="admin-order-filter-actions">
+
+            <button type="submit"
+                    class="admin-create-button">
+                Найти
+            </button>
+
+            <a th:href="@{/admin/orders}"
+               class="admin-cancel-button">
+                Сбросить
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- ==========================================
+         КОЛИЧЕСТВО ЗАКАЗОВ
+         ========================================== -->
+
+    <div class="admin-order-summary">
+
+        <span>
+            Найдено заказов:
+            <strong th:text="${totalOrders}">0</strong>
+        </span>
+
+    </div>
+
+    <!-- ==========================================
+         ТАБЛИЦА ЗАКАЗОВ
+         ========================================== -->
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+            <tr>
+                <th>Номер заказа</th>
+                <th>Дата</th>
+                <th>Покупатель</th>
+                <th>Товар / тариф</th>
+                <th>Сумма</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <!-- СПИСОК ЗАКАЗОВ -->
+
+            <tr th:each="order : ${orders.content}">
+
+                <!-- НОМЕР ЗАКАЗА -->
+
+                <td>
+
+                    <strong th:text="${order.orderNumber}">
+                        DS-123456789
+                    </strong>
+
+                </td>
+
+                <!-- ДАТА СОЗДАНИЯ -->
+
+                <td th:text="${order.createdAt != null
+                    ? #temporals.format(
+                        order.createdAt,
+                        'dd.MM.yyyy HH:mm'
+                      )
+                    : '—'}">
+                    01.01.2026 12:00
+                </td>
+
+                <!-- EMAIL ПОКУПАТЕЛЯ -->
+
+                <td th:text="${order.email}">
+                    customer@example.com
+                </td>
+
+                <!-- ИСТОРИЧЕСКИЕ НАЗВАНИЯ ТОВАРА И ТАРИФА -->
+
+                <td>
+
+                    <div class="admin-order-product">
+
+                        <strong th:text="${order.productName}">
+                            ChatGPT Plus
+                        </strong>
+
+                        <span th:text="${order.variantName}">
+                            Premium — 1 месяц
+                        </span>
+
+                    </div>
+
+                </td>
+
+                <!-- СТОИМОСТЬ НА МОМЕНТ ПОКУПКИ -->
+
+                <td>
+
+                    <strong>
+
+                        <span th:text="${order.totalPrice}">
+                            990.00
+                        </span>
+
+                        ₽
+
+                    </strong>
+
+                </td>
+
+                <!-- СТАТУС ЗАКАЗА -->
+
+                <td>
+
+                    <span class="status-badge"
+                          th:classappend="${order.status.name() == 'COMPLETED'
+                              ? ' status-active'
+                              : ' status-inactive'}"
+                          th:text="${order.status.name() == 'COMPLETED'
+                              ? 'Оплачен'
+                              : (order.status.name() == 'PENDING_PAYMENT'
+                                  ? 'Ожидает оплаты'
+                                  : 'Отменён')}">
+
+                        Ожидает оплаты
+
+                    </span>
+
+                </td>
+
+                <!-- ДЕЙСТВИЯ -->
+
+                <td>
+
+                    <a class="admin-edit-button"
+                       th:href="@{/admin/orders/{id}(id=${order.id})}">
+                        Подробнее
+                    </a>
+
+                </td>
+
+            </tr>
+
+            <!-- ПУСТОЙ СПИСОК -->
+
+            <tr th:if="${orders.isEmpty()}">
+
+                <td colspan="7"
+                    class="admin-empty">
+                    Заказы не найдены
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- ==========================================
+         ПАГИНАЦИЯ
+         ========================================== -->
+
+    <div class="admin-order-pagination"
+         th:if="${totalPages > 1}">
+
+        <!-- ПРЕДЫДУЩАЯ СТРАНИЦА -->
+
+        <a th:if="${currentPage > 0}"
+           th:href="@{/admin/orders(
+               page=${currentPage - 1},
+               search=${search},
+               status=${selectedStatus}
+           )}"
+           class="admin-cancel-button">
+            ← Назад
+        </a>
+
+        <!-- ТЕКУЩАЯ СТРАНИЦА -->
+
+        <span>
+
+            Страница
+
+            <strong th:text="${currentPage + 1}">
+                1
+            </strong>
+
+            из
+
+            <strong th:text="${totalPages}">
+                1
+            </strong>
+
+        </span>
+
+        <!-- СЛЕДУЮЩАЯ СТРАНИЦА -->
+
+        <a th:if="${currentPage + 1 < totalPages}"
+           th:href="@{/admin/orders(
+               page=${currentPage + 1},
+               search=${search},
+               status=${selectedStatus}
+           )}"
+           class="admin-create-button">
+            Далее →
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

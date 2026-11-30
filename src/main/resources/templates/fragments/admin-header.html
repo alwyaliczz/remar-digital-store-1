@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<header class="admin-header"
+        th:fragment="adminHeader(activePage)">
+
+    <div class="admin-header-top">
+
+        <div class="admin-brand">
+            <h2>DIGITAL STORE</h2>
+            <span class="admin-label">
+                Панель управления
+            </span>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit"
+                    class="admin-logout-button">
+                Выйти
+            </button>
+        </form>
+
+    </div>
+
+
+    <nav class="admin-navigation"
+         aria-label="Навигация администратора">
+
+        <a th:href="@{/admin/products}"
+           th:classappend="${activePage == 'products'}
+           ? ' active' : ''">
+            Товары
+        </a>
+
+        <a th:href="@{/admin/categories}"
+           th:classappend="${activePage == 'categories'}
+           ? ' active' : ''">
+            Категории
+        </a>
+
+        <a th:href="@{/admin/orders}"
+           th:classappend="${activePage == 'orders'}
+           ? ' active' : ''">
+            Заказы
+        </a>
+
+    </nav>
+
+
+    </nav>
+
+</header>
+
+</body>
+</html>

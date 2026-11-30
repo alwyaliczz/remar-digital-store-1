@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title th:text="${product.seoTitle != null
+        and !product.seoTitle.isBlank()}
+        ? ${product.seoTitle}
+        : ${product.name + ' — Digital Store'}">
+        Товар — Digital Store
+    </title>
+
+    <!-- Запрет индексации административного предпросмотра -->
+    <meta name="robots"
+          content="noindex, nofollow"
+          th:if="${noindex == true}">
+
+    <meta name="description"
+          th:content="${product.seoDescription != null
+          and !product.seoDescription.isBlank()}
+          ? ${product.seoDescription}
+          : ${product.description}">
+
+    <!-- Основной адрес страницы для поисковых систем -->
+    <link rel="canonical"
+          th:if="${canonicalUrl != null}"
+          th:href="${canonicalUrl}">
+
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main>
+
+    <!-- РЕЖИМ ПРЕДПРОСМОТРА -->
+
+    <div class="admin-preview-banner"
+         th:if="${previewMode == true}">
+
+        Режим предпросмотра — товар не опубликован
+        автоматически
+
+    </div>
+
+    <!-- ВОЗВРАТ К РЕДАКТИРОВАНИЮ -->
+
+    <a class="back-link"
+       th:if="${previewMode == true}"
+       th:href="@{/admin/products/{id}/edit(id=${product.id})}">
+        ← Вернуться к редактированию
+    </a>
+
+
+
+    <nav class="breadcrumbs"
+         aria-label="Путь к товару"
+         th:unless="${previewMode == true}">
+
+        <a th:href="@{/}">
+            Главная
+        </a>
+
+        <span class="breadcrumbs-separator"
+              aria-hidden="true">›</span>
+
+        <a th:href="@{/(category=${product.category.slug})}"
+           th:text="${product.category.name}">
+            Категория
+        </a>
+
+        <span class="breadcrumbs-separator"
+              aria-hidden="true">›</span>
+
+        <span class="breadcrumbs-current"
+              aria-current="page"
+              th:text="${product.name}">
+        Название товара
+    </span>
+
+    </nav>
+
+
+    <div class="product-details">
+
+        <!-- ИЗОБРАЖЕНИЕ -->
+
+        <div class="details-image">
+
+            <img th:if="${product.imageUrl != null}"
+                 th:src="${product.imageUrl}"
+                 th:alt="${product.name}">
+
+            <span th:unless="${product.imageUrl != null}">
+                DIGITAL STORE
+            </span>
+
+        </div>
+
+        <!-- ИНФОРМАЦИЯ -->
+
+        <div class="details-content">
+
+            <h1 th:text="${product.name}">
+                Название товара
+            </h1>
+
+            <p th:text="${product.description}">
+                Описание товара
+            </p>
+
+            <!-- ПРЕДПРОСМОТР ТАРИФОВ -->
+
+            <div th:if="${previewMode == true}">
+
+                <h2>Тарифы товара</h2>
+
+                <div class="variant-list"
+                     th:if="${!#lists.isEmpty(variants)}">
+
+                    <div class="variant-option"
+                         th:each="variant : ${variants}">
+
+                        <span th:text="${variant.name}">
+                            1 месяц
+                        </span>
+
+                        <strong th:text="${variant.price} + ' ₽'">
+                            990 ₽
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <p th:if="${#lists.isEmpty(variants)}"
+                   class="product-unavailable">
+                    Активных тарифов пока нет
+                </p>
+
+                <p class="preview-notice">
+                    Оформление заказов в режиме предпросмотра
+                    недоступно.
+                </p>
+
+            </div>
+
+            <!-- ОБЫЧНЫЙ РЕЖИМ ПОКУПАТЕЛЯ -->
+
+            <div th:unless="${previewMode == true}">
+
+                <!-- ТОВАР ДОСТУПЕН -->
+
+                <div th:if="${product.active
+                    and !#lists.isEmpty(variants)}">
+
+                    <h2>Выберите тариф</h2>
+
+                    <form th:action="@{/checkout}"
+                          method="get">
+
+                        <div class="variant-list">
+
+                            <label class="variant-option"
+                                   th:each="variant, stat : ${variants}">
+
+                                <input type="radio"
+                                       name="variantId"
+                                       th:value="${variant.id}"
+                                       th:checked="${stat.first}"
+                                       required>
+
+                                <span th:text="${variant.name}">
+                                    1 месяц
+                                </span>
+
+                                <strong th:text="${variant.price} + ' ₽'">
+                                    990 ₽
+                                </strong>
+
+                            </label>
+
+                        </div>
+
+                        <button class="buy-button"
+                                type="submit">
+                            Продолжить покупку
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- ТОВАР НЕДОСТУПЕН -->
+
+                <div th:if="${!product.active
+                    or #lists.isEmpty(variants)}"
+                     class="product-unavailable-block">
+
+                    <p class="product-unavailable">
+                        Временно недоступен для покупки
+                    </p>
+
+                    <button class="buy-button"
+                            type="button"
+                            disabled>
+                        Нет в наличии
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ПОДРОБНОЕ ОПИСАНИЕ -->
+
+    <section class="product-description-section"
+             th:if="${product.descriptionContent != null
+                 and !#strings.isEmpty(product.descriptionContent)}">
+
+        <h2>О товаре</h2>
+
+        <div class="product-description-content"
+             th:text="${product.descriptionContent}">
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Оформление заказа — Digital Store</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main class="checkout-container">
+
+    <a class="back-link"
+       th:href="@{/product/{slug}(slug=${variant.product.slug})}">
+        ← Вернуться к товару
+    </a>
+
+    <h1>Оформление заказа</h1>
+
+    <div class="checkout-card">
+
+        <h2 th:text="${variant.product.name}">
+            Название товара
+        </h2>
+
+        <p th:text="${variant.name}">
+            Тариф
+        </p>
+
+        <div class="checkout-price">
+            <span>К оплате</span>
+
+            <strong th:text="${variant.price} + ' ₽'">
+                990 ₽
+            </strong>
+        </div>
+
+        <form id="checkoutForm"
+              th:action="@{/checkout}"
+              method="post">
+
+            <input type="hidden"
+                   name="variantId"
+                   th:value="${variant.id}">
+
+            <!-- Ключ идемпотентности -->
+            <input type="hidden"
+                   name="idempotencyKey"
+                   th:value="${idempotencyKey}">
+
+            <label for="email">
+                Email для заказа
+            </label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="example@mail.com"
+                   maxlength="255"
+                   required>
+
+            <p class="checkout-hint">
+                На этот email будет привязан ваш заказ.
+                Регистрация не требуется.
+            </p>
+
+            <button type="submit"
+                    id="checkoutSubmit"
+                    class="buy-button">
+                Создать заказ
+            </button>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+    const checkoutForm =
+        document.getElementById("checkoutForm");
+
+    const checkoutSubmit =
+        document.getElementById("checkoutSubmit");
+
+    checkoutForm.addEventListener("submit", function () {
+
+        checkoutSubmit.disabled = true;
+        checkoutSubmit.textContent = "Создаём заказ...";
+
+    });
+</script>
+
+</body>
+</html>

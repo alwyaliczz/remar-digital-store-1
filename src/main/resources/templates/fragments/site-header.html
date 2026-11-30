@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<header class="site-header"
+        th:fragment="siteHeader">
+
+    <div class="site-header-inner">
+
+        <!-- Логотип -->
+        <a class="site-logo"
+           th:href="@{/}"
+           aria-label="REMAR — главная страница">
+            REMAR
+        </a>
+
+
+        <nav class="site-navigation"
+             aria-label="Основная навигация">
+
+            <a href="/#catalog">Каталог</a>
+            <a th:href="@{/order-check}">Проверить оплату</a>           <a th:href="@{/faq}">FAQ</a>
+            <a href="/#support">Помощь</a>
+
+        </nav>
+
+
+
+    </div>
+
+</header>
+
+</body>
+</html>

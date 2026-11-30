@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+
+    <title>Проверка заказа — REMAR</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main class="checkout-container">
+
+    <a class="back-link" th:href="@{/}">
+        ← На главную
+    </a>
+
+    <h1>Проверка заказа</h1>
+
+    <p class="checkout-hint">
+        Введите номер заказа и email,
+        указанный при оформлении.
+    </p>
+
+    <!-- ФОРМА ПОИСКА ЗАКАЗА -->
+
+    <div class="checkout-card">
+
+        <form th:action="@{/order-check}" method="post">
+
+            <input th:if="${_csrf != null}"
+                   type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <label for="orderNumber">
+                Номер заказа
+            </label>
+
+            <input type="text"
+                   id="orderNumber"
+                   name="orderNumber"
+                   placeholder="DS-XXXXXXXXXXXX"
+                   maxlength="40"
+                   autocomplete="off"
+                   required>
+
+            <label for="email">
+                Email покупателя
+            </label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="example@mail.com"
+                   maxlength="255"
+                   autocomplete="email"
+                   required>
+
+            <button type="submit" class="buy-button">
+                Проверить заказ
+            </button>
+
+        </form>
+
+        <div class="admin-error-message"
+             th:if="${errorMessage}"
+             th:text="${errorMessage}">
+        </div>
+
+    </div>
+
+    <!-- РЕЗУЛЬТАТ ПРОВЕРКИ -->
+
+    <div class="checkout-card order-check-result"
+         th:if="${order != null}">
+
+        <h2>Информация о заказе</h2>
+
+        <p>
+            <strong>Номер:</strong>
+            <span th:text="${order.orderNumber}"></span>
+        </p>
+
+        <p>
+            <strong>Товар:</strong>
+            <span th:text="${order.productVariant.product.name}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Тариф:</strong>
+            <span th:text="${order.productVariant.name}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Стоимость:</strong>
+            <span th:text="${order.totalPrice} + ' ₽'">
+            </span>
+        </p>
+
+        <p>
+            <strong>Статус:</strong>
+
+            <span class="status-badge"
+                  th:classappend="${order.status.name() == 'COMPLETED'}
+                      ? ' status-active'
+                      : ' status-inactive'"
+                  th:text="${order.status.name() == 'COMPLETED'}
+                      ? 'Оплачен'
+                      : (${order.status.name() == 'CANCELLED'}
+                          ? 'Отменён'
+                          : 'Ожидает оплаты')">
+            </span>
+        </p>
+
+        <!-- ОПЛАЧЕННЫЙ ЗАКАЗ -->
+
+        <div th:if="${order.status.name() == 'COMPLETED'}">
+
+            <p class="checkout-hint">
+                Оплата подтверждена.
+                Для получения товара свяжитесь
+                с менеджером и сообщите номер заказа.
+            </p>
+
+        </div>
+
+        <!-- ЗАКАЗ ОЖИДАЕТ ОПЛАТЫ -->
+
+        <div th:if="${order.status.name() == 'PENDING_PAYMENT'}">
+
+            <p class="checkout-hint">
+                Оплата пока не подтверждена.
+            </p>
+
+            <!-- КНОПКА ОПЛАТЫ -->
+
+            <form th:if="${paymentEnabled}"
+                  th:action="@{/order-check/pay}"
+                  method="post">
+
+                <input th:if="${_csrf != null}"
+                       type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <input type="hidden"
+                       name="orderNumber"
+                       th:value="${order.orderNumber}">
+
+                <input type="hidden"
+                       name="email"
+                       th:value="${order.email}">
+
+                <button type="submit"
+                        class="buy-button"
+                        style="width: 100%; cursor: pointer;">
+
+                    Оплатить заказ
+
+                </button>
+
+            </form>
+
+            <!-- ОПЛАТА ОТКЛЮЧЕНА -->
+
+            <p class="checkout-hint"
+               th:unless="${paymentEnabled}">
+                Онлайн-оплата временно недоступна.
+            </p>
+
+        </div>
+
+        <!-- ОТМЕНЁННЫЙ ЗАКАЗ -->
+
+        <div th:if="${order.status.name() == 'CANCELLED'}">
+
+            <p class="checkout-hint">
+                Заказ отменён.
+                Оплата этого заказа недоступна.
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

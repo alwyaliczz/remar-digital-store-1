@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${selectedCategory != null}
+        ? ${selectedCategory.name} + ' — Digital Store'
+        : 'Digital Store — Магазин цифровых товаров'">
+        Digital Store
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main>
+
+    <!-- ПЕРВЫЙ ЭКРАН -->
+
+    <section class="remar-hero" aria-labelledby="remar-hero-title">
+        <div class="remar-hero-content">
+            <span class="remar-hero-eyebrow">REMAR DIGITAL STORE</span>
+
+            <h1 id="remar-hero-title">
+                Цифровые сервисы — проще, чем кажется.
+            </h1>
+
+            <p>
+                Подписки, программы и цифровые продукты в одном месте.
+                Выбирай подходящий тариф и оформляй заказ онлайн.
+            </p>
+
+            <div class="remar-hero-actions">
+                <a class="remar-hero-primary" href="#catalog">Смотреть каталог</a>
+                <a class="remar-hero-secondary" href="#how-it-works">Как это работает</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- КОМПАКТНЫЕ КАТЕГОРИИ -->
+
+    <section class="catalog-categories-section" aria-labelledby="catalog-categories-title">
+        <h2 id="catalog-categories-title">Категории товаров</h2>
+
+        <nav class="remar-category-list" aria-label="Категории товаров">
+            <a class="remar-category-chip"
+               th:href="@{/(q=${searchQuery})}"
+               th:classappend="${selectedCategory == null} ? ' remar-category-chip-active' : ''"
+               th:attr="aria-current=${selectedCategory == null} ? 'page' : null">
+                <span class="remar-category-icon" aria-hidden="true">▦</span>
+                <span>Все товары</span>
+            </a>
+
+            <a class="remar-category-chip"
+               th:each="category : ${categories}"
+               th:href="@{/(category=${category.slug},q=${searchQuery})}"
+               th:classappend="${selectedCategory != null and selectedCategory.id == category.id} ? ' remar-category-chip-active' : ''"
+               th:attr="aria-current=${selectedCategory != null and selectedCategory.id == category.id} ? 'page' : null">
+                <span class="remar-category-icon" aria-hidden="true">✦</span>
+                <span th:text="${category.name}">Категория</span>
+            </a>
+        </nav>
+    </section>
+
+    <!-- КАТАЛОГ -->
+
+    <section class="products-section" id="catalog">
+
+        <!-- ПОИСК ТОВАРОВ -->
+
+        <form class="catalog-search"
+              th:action="@{/}"
+              method="get"
+              role="search">
+
+            <!-- Сохраняем выбранную категорию -->
+            <input th:if="${selectedCategory != null}"
+                   type="hidden"
+                   name="category"
+                   th:value="${selectedCategory.slug}">
+
+            <div class="catalog-search-wrapper">
+
+                <input type="search"
+                       name="q"
+                       th:href="@{/(q=${searchQuery})}"
+                       placeholder="Поиск программ и подписок..."
+                       aria-label="Поиск товаров"
+                       maxlength="100">
+
+                <button type="submit"
+                        class="catalog-search-button">
+                    Найти
+                </button>
+
+            </div>
+
+        </form>
+
+        <h2 th:text="${selectedCategory != null}
+            ? ${selectedCategory.name}
+            : 'Каталог товаров'">
+            Каталог товаров
+        </h2>
+
+        <p th:if="${selectedCategory != null}">
+            Товары выбранной категории
+        </p>
+
+        <div class="products">
+
+            <div class="product-card"
+                 th:each="product : ${products}">
+
+                <!-- ИЗОБРАЖЕНИЕ -->
+
+                <div class="product-image">
+
+                    <img th:if="${product.imageUrl != null}"
+                         th:src="${product.imageUrl}"
+                         th:alt="${product.name}"
+                         loading="lazy">
+
+                    <span th:unless="${product.imageUrl != null}">
+                        DIGITAL STORE
+                    </span>
+
+                </div>
+
+                <!-- ИНФОРМАЦИЯ -->
+
+                <div class="product-content">
+
+                    <h3 th:text="${product.name}">
+                        Название товара
+                    </h3>
+
+                    <p th:text="${product.description}">
+                        Описание товара
+                    </p>
+
+                    <!-- МИНИМАЛЬНАЯ ЦЕНА -->
+
+                    <div class="product-price"
+                         th:if="${product.active
+                             and minimumPrices[product.id] != null}">
+
+                        от
+                        <span th:text="${minimumPrices[product.id]}">
+                            990
+                        </span>
+                        ₽
+
+                    </div>
+
+                    <!-- НЕДОСТУПНЫЙ ТОВАР -->
+
+                    <div class="product-unavailable"
+                         th:if="${!product.active
+                             or minimumPrices[product.id] == null}">
+
+                        Временно недоступен
+
+                    </div>
+
+                    <!-- ПЕРЕХОД К ТОВАРУ -->
+
+                    <a class="product-button"
+                       th:href="@{/product/{slug}(slug=${product.slug})}">
+                        Подробнее
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ПУСТАЯ КАТЕГОРИЯ -->
+
+
+        <!-- ПУСТЫЕ РЕЗУЛЬТАТЫ -->
+
+        <div class="catalog-empty"
+             th:if="${#lists.isEmpty(products)}">
+
+            <h3 th:text="${!#strings.isEmpty(searchQuery)
+        ? 'По вашему запросу ничего не найдено'
+        : (selectedCategory != null
+            ? 'В этой категории пока нет товаров'
+            : 'Пока нет опубликованных товаров')}">
+                Товары не найдены
+            </h3>
+
+            <p th:if="${!#strings.isEmpty(searchQuery)}">
+                Попробуйте изменить поисковый запрос.
+            </p>
+
+            <p th:if="${#strings.isEmpty(searchQuery)
+        and selectedCategory != null}">
+                Попробуйте выбрать другую категорию.
+            </p>
+
+            <a th:href="@{/}"
+               class="product-button">
+                Вернуться ко всем товарам
+            </a>
+
+        </div>
+
+
+    </section>
+
+    <!-- КАК ЭТО РАБОТАЕТ -->
+
+    <section class="remar-how" id="how-it-works" aria-labelledby="remar-how-title">
+        <div class="remar-how-heading">
+            <span class="remar-how-kicker">ПРОСТОЙ ПРОЦЕСС ПОКУПКИ</span>
+            <h2 id="remar-how-title">Как это работает</h2>
+            <p>От выбора подписки до получения товара — всего три шага.</p>
+        </div>
+
+        <div class="remar-how-steps">
+            <article class="remar-how-step">
+                <span class="remar-how-number" aria-hidden="true">01</span>
+                <div class="remar-how-symbol" aria-hidden="true">▦</div>
+                <h3>Выберите товар</h3>
+                <p>Найдите нужный цифровой продукт в каталоге и выберите подходящий тариф.</p>
+            </article>
+
+            <article class="remar-how-step">
+                <span class="remar-how-number" aria-hidden="true">02</span>
+                <div class="remar-how-symbol" aria-hidden="true">₽</div>
+                <h3>Оформите и оплатите</h3>
+                <p>Укажите email, оформите заказ и оплатите его на защищённой платёжной странице.</p>
+            </article>
+
+            <article class="remar-how-step">
+                <span class="remar-how-number" aria-hidden="true">03</span>
+                <div class="remar-how-symbol" aria-hidden="true">✉</div>
+                <h3>Получите товар</h3>
+                <p>После подтверждения оплаты напишите менеджеру в Telegram или MAX для выполнения заказа.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ССЫЛКА НА ОТДЕЛЬНУЮ СТРАНИЦУ FAQ -->
+    <div class="remar-faq-teaser">
+        <div>
+            <h2>Остались вопросы?</h2>
+            <p>Ответы о покупке, оплате и получении цифровых товаров.</p>
+        </div>
+        <a th:href="@{/faq}" href="/faq">Частые вопросы <span aria-hidden="true">→</span></a>
+    </div>
+
+    <!-- ПОМОЩЬ ПОКУПАТЕЛЯМ -->
+
+    <section class="site-support" id="support">
+
+        <h2>Нужна помощь?</h2>
+
+        <p>
+            Если вы уже оформили заказ, сохраните
+            его номер. По нему и email можно
+            проверить статус оплаты.
+        </p>
+
+        <a class="site-support-link"
+           th:href="@{/order-check}">
+            Проверить оплату
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

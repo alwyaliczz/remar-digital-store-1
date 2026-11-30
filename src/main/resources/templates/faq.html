@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Часто задаваемые вопросы — REMAR</title>
+    <meta name="description" content="Ответы на вопросы о покупке цифровых товаров, оплате, проверке заказа и получении товара в REMAR.">
+    <link rel="canonical" th:href="${faqCanonicalUrl}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+<main>
+    <nav class="remar-faq-breadcrumbs" aria-label="Навигационная цепочка">
+        <a th:href="@{/}">Главная</a><span aria-hidden="true">/</span><span>Частые вопросы</span>
+    </nav>
+    <!-- ВОПРОСЫ И ОТВЕТЫ: ВИДИМЫЙ HTML ДЛЯ ПОКУПАТЕЛЕЙ И ПОИСКА -->
+
+    <section class="remar-faq remar-faq-page" id="faq" aria-labelledby="remar-faq-title">
+        <div class="remar-faq-heading">
+            <span class="remar-faq-kicker">ПОМОЩЬ ПЕРЕД ПОКУПКОЙ</span>
+            <h2 id="remar-faq-title">Часто задаваемые вопросы</h2>
+            <p>Коротко о покупке, оплате и получении цифровых товаров в REMAR.</p>
+        </div>
+
+        <div class="remar-faq-list">
+            <details class="remar-faq-item">
+                <summary>Как купить цифровой товар на REMAR?</summary>
+                <div class="remar-faq-answer">
+                    <p>Выберите товар в каталоге, откройте его страницу, укажите подходящий тариф и оформите заказ с вашим email. После этого перейдите к оплате.</p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Как я получу товар после оплаты?</summary>
+                <div class="remar-faq-answer">
+                    <p>После подтверждения оплаты свяжитесь с менеджером REMAR через Telegram или MAX по ссылке, указанной при оформлении заказа. Менеджер поможет выполнить заказ.</p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Как проверить, прошла ли оплата?</summary>
+                <div class="remar-faq-answer">
+                    <p>Откройте страницу <a th:href="@{/order-check}">«Проверить оплату»</a> и укажите номер заказа и email, использованный при оформлении. Сайт покажет доступный статус оплаты.</p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Зачем указывать email при оформлении заказа?</summary>
+                <div class="remar-faq-answer">
+                    <p>Email связывается с заказом и используется вместе с его номером для проверки статуса оплаты. Указывайте адрес, к которому у вас есть доступ, и сохраняйте номер заказа.</p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Как выбрать подходящий тариф?</summary>
+                <div class="remar-faq-answer">
+                    <p>Откройте карточку интересующего товара и сравните доступные варианты и их цены. Условия и срок действия могут отличаться в зависимости от продукта и выбранного тарифа.</p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Что делать, если возник вопрос по заказу?</summary>
+                <div class="remar-faq-answer">
+                    <p>Обратитесь к менеджеру REMAR через Telegram или MAX. Сообщите номер заказа, чтобы менеджеру было проще разобраться в ситуации.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+</main>
+</body>
+</html>

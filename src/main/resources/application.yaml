@@ -1,0 +1,70 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: digital-store
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/digital_store
+    username: postgres
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.digitalstore: DEBUG
+
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads/products}
+  order-time-zone: ${ORDER_TIME_ZONE:Asia/Almaty}
+
+  site:
+    base-url: ${SITE_BASE_URL:http://localhost:8080}
+
+
+# ==========================================
+# PAYANYWAY
+# ==========================================
+
+payanyway:
+  enabled: ${PAYANYWAY_ENABLED:false}
+  merchant-id: ${PAYANYWAY_MNT_ID:}
+  integrity-code: ${PAYANYWAY_INTEGRITY_CODE:}
+  test-mode: ${PAYANYWAY_TEST_MODE:1}
+  payment-url: https://payanyway.ru/assistant.htm
+
+  receipt:
+    vat: ${PAYANYWAY_RECEIPT_VAT:}
+    payment-object: ${PAYANYWAY_RECEIPT_OBJECT:}
+    payment-method: ${PAYANYWAY_RECEIPT_METHOD:}
+
+
+
+# ==========================================
+# REMAR -> CRM
+# ==========================================
+
+crm:
+  enabled: ${CRM_ENABLED:false}
+  webhook-url: ${CRM_WEBHOOK_URL:https://crm.emaily.space/api/webhooks/site}
+  account-id: ${CRM_ACCOUNT_ID:}
+  webhook-secret: ${CRM_WEBHOOK_SECRET:}
+  poll-delay-ms: 1000
+
+
+

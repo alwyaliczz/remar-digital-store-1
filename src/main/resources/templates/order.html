@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+
+    <title>Ваш заказ — REMAR</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main class="checkout-container">
+
+    <a class="back-link" th:href="@{/}">
+        ← Вернуться в каталог
+    </a>
+
+    <h1>Ваш заказ</h1>
+
+    <div class="checkout-card">
+
+        <p>Номер вашего заказа</p>
+
+        <h2 class="order-number"
+            th:text="${order.orderNumber}">
+            DS-XXXXXXXXXXXX
+        </h2>
+
+        <p>
+            Сохраните номер заказа.
+            Он понадобится для проверки оплаты
+            и обращения в поддержку.
+        </p>
+
+        <div class="checkout-price">
+
+            <span>Сумма заказа</span>
+
+            <strong th:text="${order.totalPrice} + ' ₽'">
+                990 ₽
+            </strong>
+
+        </div>
+
+        <!-- ОЖИДАЕТ ОПЛАТЫ -->
+
+        <div th:if="${order.status.name() == 'PENDING_PAYMENT'}">
+
+            <p class="checkout-hint">
+                Заказ успешно создан и ожидает оплаты.
+                Для продолжения перейдите
+                на защищённую страницу оплаты.
+            </p>
+
+            <form th:action="@{/checkout/pay}"
+                  method="post">
+
+                <input
+                        th:if="${_csrf != null}"
+                        type="hidden"
+                        th:name="${_csrf.parameterName}"
+                        th:value="${_csrf.token}"
+                >
+
+                <button type="submit"
+                        class="editor-preview-button"
+                        style="width: 100%; cursor: pointer;">
+
+                    Оплатить заказ
+
+                </button>
+
+            </form>
+
+            <p class="checkout-hint"
+               style="margin-top: 12px;">
+
+                Оплата обрабатывается через PayAnyWay.
+                После подтверждения платежа
+                статус заказа обновится автоматически.
+
+            </p>
+
+        </div>
+
+        <!-- ЗАКАЗ ОПЛАЧЕН -->
+
+        <div th:if="${order.status.name() == 'COMPLETED'}">
+
+            <p class="checkout-hint">
+                ✓ Заказ оплачен.
+                Платёж успешно подтверждён.
+            </p>
+
+        </div>
+
+        <!-- ЗАКАЗ ОТМЕНЁН -->
+
+        <div th:if="${order.status.name() == 'CANCELLED'}">
+
+            <p class="checkout-hint">
+                Заказ отменён.
+                Оплата этого заказа недоступна.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ДОПОЛНИТЕЛЬНЫЕ ДЕЙСТВИЯ -->
+
+    <div class="order-actions">
+
+        <p class="checkout-hint">
+            Вы можете проверить статус платежа
+            в любое время по номеру заказа
+            и электронной почте.
+        </p>
+
+        <a th:href="@{/order-check}"
+           class="editor-preview-button">
+            Проверить оплату
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

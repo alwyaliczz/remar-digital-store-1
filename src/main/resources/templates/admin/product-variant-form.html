@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${variantId != null}
+        ? 'Редактирование тарифа — Digital Store'
+        : 'Создание тарифа — Digital Store'">
+        Редактор тарифа — Digital Store
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header class="admin-header">
+    <h2>DIGITAL STORE</h2>
+    <span class="admin-label">Конструктор товаров</span>
+</header>
+
+<main class="admin-container">
+
+    <div class="admin-page-heading">
+        <div>
+
+            <!-- Возврат в конструктор товара -->
+
+            <a class="admin-back-link"
+               th:href="@{/admin/products/{id}/edit(id=${product.id})} + '#tariffs'">
+                ← К конструктору товара
+            </a>
+
+            <h1 th:text="${variantId != null}
+                ? 'Редактирование тарифа'
+                : 'Создание тарифа'">
+                Создание тарифа
+            </h1>
+
+            <p>
+                Товар:
+                <strong th:text="${product.name}">
+                    Название товара
+                </strong>
+            </p>
+
+        </div>
+    </div>
+
+    <div class="admin-form-wrapper">
+
+        <!-- Форма создания и редактирования тарифа -->
+
+        <form th:object="${variantForm}"
+              th:action="${variantId != null}
+                  ? @{/admin/products/{pid}/variants/{vid}(
+                      pid=${product.id},
+                      vid=${variantId}
+                    )}
+                  : @{/admin/products/{pid}/variants(
+                      pid=${product.id}
+                    )}"
+              method="post">
+
+            <!-- Название тарифа -->
+
+            <div class="admin-form-group">
+
+                <label for="name">
+                    Название тарифа
+                </label>
+
+                <input type="text"
+                       id="name"
+                       th:field="*{name}"
+                       maxlength="100"
+                       placeholder="Например: Premium — 3 месяца"
+                       required>
+
+                <small>
+                    Название будет отображаться покупателю
+                    при выборе варианта покупки.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('name')}"
+                     th:errors="*{name}">
+                </div>
+
+            </div>
+
+            <!-- Стоимость тарифа -->
+
+            <div class="admin-form-group">
+
+                <label for="price">
+                    Стоимость, ₽
+                </label>
+
+                <input type="number"
+                       id="price"
+                       th:field="*{price}"
+                       min="0.01"
+                       step="0.01"
+                       placeholder="990.00"
+                       required>
+
+                <small>
+                    Укажите стоимость тарифа в рублях.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('price')}"
+                     th:errors="*{price}">
+                </div>
+
+            </div>
+
+            <!-- Доступность тарифа -->
+
+            <div class="admin-form-group">
+
+                <label class="variant-checkbox-label">
+
+                    <input type="checkbox"
+                           th:field="*{active}">
+
+                    <span>Тариф активен</span>
+
+                </label>
+
+                <small>
+                    Активные тарифы доступны для покупки,
+                    если товар опубликован и продажи включены.
+                    Отключённые тарифы недоступны
+                    для новых заказов.
+                </small>
+
+            </div>
+
+            <!-- Кнопки управления -->
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-create-button"
+                        th:text="${variantId != null}
+                            ? 'Сохранить изменения'
+                            : 'Создать тариф'">
+                    Сохранить тариф
+                </button>
+
+                <!-- Отмена возвращает в конструктор -->
+
+                <a class="admin-cancel-button"
+                   th:href="@{/admin/products/{id}/edit(id=${product.id})} + '#tariffs'">
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

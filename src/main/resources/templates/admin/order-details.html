@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Информация о заказе — Digital Store</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+
+<header th:replace="~{fragments/admin-header :: adminHeader('orders')}"></header>
+
+
+<main class="admin-container">
+
+    <!-- ВОЗВРАТ К ЗАКАЗАМ -->
+
+    <a class="admin-back-link"
+       th:href="@{/admin/orders}">
+        ← К списку заказов
+    </a>
+
+    <!-- ЗАГОЛОВОК -->
+
+    <div class="admin-order-details-heading">
+
+        <div>
+            <h1>Информация о заказе</h1>
+
+            <p>
+                Номер заказа:
+                <strong th:text="${order.orderNumber}">
+                    DS-123456789
+                </strong>
+            </p>
+        </div>
+
+        <!-- СТАТУС -->
+
+        <span class="status-badge"
+              th:classappend="${
+                  order.status.name() == 'COMPLETED'
+                      ? ' status-active'
+                      : ' status-inactive'
+              }"
+              th:text="${
+                  order.status.name() == 'COMPLETED'
+                      ? 'Оплачен'
+                      : (
+                          order.status.name() == 'PENDING_PAYMENT'
+                              ? 'Ожидает оплаты'
+                              : 'Отменён'
+                        )
+              }">
+            Ожидает оплаты
+        </span>
+
+    </div>
+
+    <!-- ИНФОРМАЦИЯ О ЗАКАЗЕ -->
+
+    <div class="admin-order-details-grid">
+
+        <section class="admin-order-details-card">
+
+            <h2>Данные заказа</h2>
+
+            <div class="admin-order-detail-row">
+                <span>Номер заказа</span>
+                <strong th:text="${order.orderNumber}">
+                    DS-123456789
+                </strong>
+            </div>
+
+            <div class="admin-order-detail-row">
+                <span>Дата создания</span>
+
+                <strong th:text="${order.createdAt != null
+                    ? #temporals.format(
+                        order.createdAt,
+                        'dd.MM.yyyy HH:mm'
+                      )
+                    : '—'}">
+                    01.01.2026 12:00
+                </strong>
+            </div>
+
+            <div class="admin-order-detail-row">
+                <span>Последнее обновление</span>
+
+                <strong th:text="${order.updatedAt != null
+                    ? #temporals.format(
+                        order.updatedAt,
+                        'dd.MM.yyyy HH:mm'
+                      )
+                    : '—'}">
+                    01.01.2026 12:00
+                </strong>
+            </div>
+
+            <div class="admin-order-detail-row">
+                <span>Статус заказа</span>
+
+                <strong th:switch="${order.status.name()}">
+
+                    <span th:case="'PENDING_PAYMENT'">
+                        Ожидает оплаты
+                    </span>
+
+                    <span th:case="'COMPLETED'">
+                        Оплачен
+                    </span>
+
+                    <span th:case="'CANCELLED'">
+                        Отменён
+                    </span>
+
+                </strong>
+            </div>
+
+        </section>
+
+        <!-- ПОКУПАТЕЛЬ -->
+
+        <section class="admin-order-details-card">
+
+            <h2>Покупатель</h2>
+
+            <div class="admin-order-detail-row">
+                <span>Email</span>
+
+                <strong th:text="${order.email}">
+                    customer@example.com
+                </strong>
+            </div>
+
+            <p class="admin-order-details-note">
+                Покупатель оформил заказ без регистрации.
+                Email используется для идентификации заказа.
+            </p>
+
+        </section>
+
+        <!-- ИНФОРМАЦИЯ О ТОВАРЕ -->
+
+        <section class="admin-order-details-card">
+
+            <h2>Информация о покупке</h2>
+
+            <div class="admin-order-detail-row">
+                <span>Товар</span>
+
+                <strong th:text="${order.productVariant.product.name}">
+                    ChatGPT Plus
+                </strong>
+            </div>
+
+            <div class="admin-order-detail-row">
+                <span>Тариф</span>
+
+                <strong th:text="${order.productVariant.name}">
+                    Premium — 1 месяц
+                </strong>
+            </div>
+
+            <div class="admin-order-detail-row">
+                <span>Стоимость</span>
+
+                <strong class="admin-order-total">
+                    <span th:text="${order.totalPrice}">
+                        990.00
+                    </span>
+                    ₽
+                </strong>
+            </div>
+
+        </section>
+
+        <!-- СОСТОЯНИЕ ОПЛАТЫ -->
+
+        <section class="admin-order-details-card">
+
+            <h2>Состояние оплаты</h2>
+
+            <div th:switch="${order.status.name()}">
+
+                <div th:case="'PENDING_PAYMENT'"
+                     class="admin-order-payment-message payment-pending">
+
+                    <strong>Ожидается оплата</strong>
+
+                    <p>
+                        Заказ создан, но подтверждение оплаты
+                        пока не получено.
+                    </p>
+
+                </div>
+
+                <div th:case="'COMPLETED'"
+                     class="admin-order-payment-message payment-completed">
+
+                    <strong>Оплата подтверждена</strong>
+
+                    <p>
+                        Заказ успешно оплачен.
+                        Покупатель может обратиться к менеджеру
+                        для получения товара.
+                    </p>
+
+                </div>
+
+                <div th:case="'CANCELLED'"
+                     class="admin-order-payment-message payment-cancelled">
+
+                    <strong>Заказ отменён</strong>
+
+                    <p>
+                        Заказ имеет статус отменённого.
+                        Выдача товара по нему недоступна
+                        до выяснения обстоятельств.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <p class="admin-order-details-note">
+                Статус оплаты изменяется серверной логикой.
+                Ручное подтверждение оплаты недоступно.
+            </p>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>
