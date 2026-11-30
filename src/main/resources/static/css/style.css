@@ -1960,3 +1960,375 @@ html { scroll-behavior: smooth; }
     .remar-faq-teaser { align-items: flex-start; flex-direction: column; padding: 20px; }
     .remar-faq-page { margin-top: 25px; }
 }
+
+/* ==========================================
+   REMAR — ГЛАВНАЯ: КОНВЕРСИОННЫЕ БЛОКИ
+   ========================================== */
+
+/* Общие заголовки секций */
+
+.remar-kicker {
+    display: inline-block;
+    color: #b995fb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .13em;
+}
+
+.remar-section-heading { margin: 0 0 22px; }
+
+.remar-section-heading h2 {
+    margin: 9px 0 8px;
+    font-size: clamp(23px, 2.4vw, 30px);
+    line-height: 1.2;
+}
+
+.remar-section-heading p {
+    max-width: 680px;
+    margin: 0;
+    color: #aaa5b8;
+    line-height: 1.6;
+}
+
+/* Первый экран: выгоды и примечание */
+
+.remar-hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.remar-hero-points li {
+    position: relative;
+    padding-left: 21px;
+    color: #cfc7dd;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.remar-hero-points li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #a978ff;
+    font-weight: 700;
+}
+
+.remar-hero p.remar-hero-note {
+    max-width: none;
+    margin: 16px 0 0;
+    color: #a79fb8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.remar-hero-note a { color: #c9a6ff; text-underline-offset: 3px; }
+.remar-hero-note a:hover { color: #ddc6ff; }
+
+/* Полоса доверия */
+
+.remar-trust {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.remar-trust-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    background: #1b1a24;
+    border: 1px solid #332f3f;
+    border-radius: 14px;
+}
+
+.remar-trust-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    background: #302447;
+    border: 1px solid #4b3a68;
+    border-radius: 10px;
+    color: #cbb0ff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.remar-trust-copy strong {
+    display: block;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.remar-trust-copy span {
+    display: block;
+    margin-top: 4px;
+    color: #a49cb5;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* Карточки каталога: бейдж, цена, плейсхолдер */
+
+/* auto-fit: при 1–3 товарах карточки растягиваются на всю ширину,
+   а не оставляют пустую колонку, как auto-fill */
+.products-section .products {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.product-card .product-image {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    max-height: 190px;
+}
+
+.product-image-placeholder {
+    padding: 0 18px;
+    text-align: center;
+    color: #a995ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.product-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 11px;
+    background: #2c2044;
+    border: 1px solid #6d4fa0;
+    border-radius: 999px;
+    color: #d6b5ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.product-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 7px;
+}
+
+.product-price-label {
+    color: #9d95ad;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.product-price-value {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.product-price-currency {
+    color: #d7cdf0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.products .catalog-empty { grid-column: 1 / -1; }
+
+/* Преимущества */
+
+.remar-benefits { margin: 52px 0 44px; }
+
+.remar-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.remar-benefit {
+    padding: 22px;
+    background: #201e2a;
+    border: 1px solid #383343;
+    border-radius: 16px;
+}
+
+.remar-benefit-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: #332646;
+    border: 1px solid #604780;
+    border-radius: 12px;
+    color: #ccaeff;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.remar-benefit h3 {
+    margin: 16px 0 8px;
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.remar-benefit p {
+    margin: 0;
+    color: #b4adc2;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Ссылки-действия внутри секций */
+
+.remar-link-more {
+    display: inline-flex;
+    align-items: center;
+    color: #c49aff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.remar-link-more:hover {
+    color: #ddc6ff;
+    text-decoration: underline;
+}
+
+.remar-link-more:focus-visible,
+.remar-hero-note a:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+}
+
+.remar-how-cta { margin: 22px 0 0; }
+.remar-faq-more { margin: 18px 0 0; }
+
+/* Финальный призыв к действию */
+
+.remar-cta-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 26px;
+    margin: 20px 0 40px;
+    padding: 30px;
+    background: linear-gradient(120deg, #2a2140, #201d2b 78%);
+    border: 1px solid #4a3a63;
+    border-radius: 18px;
+}
+
+.remar-cta-text h2 {
+    margin: 0 0 9px;
+    font-size: clamp(22px, 2.3vw, 28px);
+    line-height: 1.2;
+}
+
+.remar-cta-text p {
+    max-width: 620px;
+    margin: 0;
+    color: #c0b9cb;
+    line-height: 1.6;
+}
+
+.remar-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.remar-cta-primary,
+.remar-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.remar-cta-primary {
+    background: #9055ec;
+    border: 1px solid #9055ec;
+}
+
+.remar-cta-primary:hover {
+    background: #a16afb;
+    transform: translateY(-2px);
+}
+
+.remar-cta-secondary {
+    background: #ffffff07;
+    border: 1px solid #665678;
+}
+
+.remar-cta-secondary:hover {
+    border-color: #ab85ed;
+    background: #a064ff14;
+}
+
+.remar-cta-primary:focus-visible,
+.remar-cta-secondary:focus-visible {
+    outline: 2px solid #c3a1ff;
+    outline-offset: 3px;
+}
+
+/* Адаптив */
+
+@media (max-width: 980px) {
+    .remar-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .remar-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+    .remar-trust { grid-template-columns: 1fr; }
+
+    /* Чипы категорий: перенос вместо горизонтального скролла,
+       чтобы название не обрезалось на узких экранах */
+    .remar-category-list { flex-wrap: wrap; overflow-x: visible; }
+    .remar-category-chip { white-space: normal; }
+
+    .remar-benefits { margin: 38px 0 30px; }
+    .remar-benefits-grid { grid-template-columns: 1fr; gap: 12px; }
+    .remar-benefit { padding: 19px 20px; }
+
+    .remar-cta-band {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 22px;
+    }
+
+    .remar-cta-actions { width: 100%; }
+    .remar-cta-primary,
+    .remar-cta-secondary { flex: 1 1 auto; }
+
+    .remar-hero-points { gap: 6px 16px; }
+    .remar-hero-points li { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .remar-hero-primary,
+    .remar-cta-primary,
+    .remar-cta-secondary,
+    .product-card,
+    .product-button {
+        transition: none;
+        transform: none;
+    }
+}

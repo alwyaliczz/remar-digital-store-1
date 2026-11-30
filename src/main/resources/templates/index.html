@@ -1,19 +1,20 @@
-
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title th:text="${selectedCategory != null}
-        ? ${selectedCategory.name} + ' — Digital Store'
-        : 'Digital Store — Магазин цифровых товаров'">
-        Digital Store
+        ? ${selectedCategory.name} + ' — REMAR'
+        : 'REMAR — подписки и цифровые сервисы с оплатой онлайн'">
+        REMAR — подписки и цифровые сервисы
     </title>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="description"
+          content="Подписки на нейросети, программы и приложения в одном каталоге. Цена и срок тарифа видны до оплаты, платёж проходит на защищённой странице PayAnyWay, статус заказа проверяется по номеру и email." />
+
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
 </head>
 
 <body>
@@ -22,32 +23,80 @@
 
 <main>
 
-    <!-- ПЕРВЫЙ ЭКРАН -->
+    <!-- 1. ПЕРВЫЙ ЭКРАН: ОФФЕР, ВЫГОДЫ, ГЛАВНЫЙ CTA -->
 
     <section class="remar-hero" aria-labelledby="remar-hero-title">
         <div class="remar-hero-content">
-            <span class="remar-hero-eyebrow">REMAR DIGITAL STORE</span>
+            <span class="remar-hero-eyebrow">REMAR — ЦИФРОВЫЕ ПОДПИСКИ</span>
 
             <h1 id="remar-hero-title">
-                Цифровые сервисы — проще, чем кажется.
+                Нужная подписка — в пару кликов
             </h1>
 
             <p>
-                Подписки, программы и цифровые продукты в одном месте.
-                Выбирай подходящий тариф и оформляй заказ онлайн.
+                Нейросети, программы и приложения в одном каталоге:
+                сравните тарифы, оформите заказ и оплатите его
+                на защищённой платёжной странице.
             </p>
 
+            <ul class="remar-hero-points">
+                <li>Цена и срок тарифа — до оплаты</li>
+                <li>Оплата через PayAnyWay</li>
+                <li>Статус заказа проверяется онлайн</li>
+            </ul>
+
             <div class="remar-hero-actions">
-                <a class="remar-hero-primary" href="#catalog">Смотреть каталог</a>
+                <a class="remar-hero-primary" href="#catalog">Выбрать подписку</a>
                 <a class="remar-hero-secondary" href="#how-it-works">Как это работает</a>
+            </div>
+
+            <p class="remar-hero-note">
+                Уже оплатили заказ?
+                <a th:href="@{/order-check}">Проверьте статус оплаты</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- 2. ПОЛОСА ДОВЕРИЯ: СНИЖАЕМ РИСК ПЕРЕД ПОКУПКОЙ -->
+
+    <section class="remar-trust" aria-label="Условия покупки в REMAR">
+        <div class="remar-trust-item">
+            <span class="remar-trust-icon" aria-hidden="true">₽</span>
+            <div class="remar-trust-copy">
+                <strong>Прозрачная цена</strong>
+                <span>Сумма и срок тарифа известны до оплаты</span>
+            </div>
+        </div>
+
+        <div class="remar-trust-item">
+            <span class="remar-trust-icon" aria-hidden="true">✓</span>
+            <div class="remar-trust-copy">
+                <strong>Защищённый платёж</strong>
+                <span>Оплата проходит на стороне PayAnyWay</span>
+            </div>
+        </div>
+
+        <div class="remar-trust-item">
+            <span class="remar-trust-icon" aria-hidden="true">◎</span>
+            <div class="remar-trust-copy">
+                <strong>Заказ под контролем</strong>
+                <span>Статус проверяется по номеру и email</span>
+            </div>
+        </div>
+
+        <div class="remar-trust-item">
+            <span class="remar-trust-icon" aria-hidden="true">✉</span>
+            <div class="remar-trust-copy">
+                <strong>Поддержка менеджера</strong>
+                <span>Помощь в Telegram и MAX до и после оплаты</span>
             </div>
         </div>
     </section>
 
-    <!-- КОМПАКТНЫЕ КАТЕГОРИИ -->
+    <!-- 3. КАТЕГОРИИ: БЫСТРЫЙ ВЫБОР -->
 
     <section class="catalog-categories-section" aria-labelledby="catalog-categories-title">
-        <h2 id="catalog-categories-title">Категории товаров</h2>
+        <h2 id="catalog-categories-title">С чего начнём?</h2>
 
         <nav class="remar-category-list" aria-label="Категории товаров">
             <a class="remar-category-chip"
@@ -63,15 +112,49 @@
                th:href="@{/(category=${category.slug},q=${searchQuery})}"
                th:classappend="${selectedCategory != null and selectedCategory.id == category.id} ? ' remar-category-chip-active' : ''"
                th:attr="aria-current=${selectedCategory != null and selectedCategory.id == category.id} ? 'page' : null">
-                <span class="remar-category-icon" aria-hidden="true">✦</span>
+                <span class="remar-category-icon" aria-hidden="true">◆</span>
                 <span th:text="${category.name}">Категория</span>
             </a>
         </nav>
     </section>
 
-    <!-- КАТАЛОГ -->
+    <!-- 4. КАТАЛОГ: ЦЕНА, ВЫГОДА, CTA В КАЖДОЙ КАРТОЧКЕ -->
 
-    <section class="products-section" id="catalog">
+    <section class="products-section" id="catalog" aria-labelledby="catalog-title">
+
+        <div class="remar-section-heading">
+            <span class="remar-kicker"
+                  th:text="${selectedCategory != null} ? 'КАТЕГОРИЯ' : 'КАТАЛОГ'">КАТАЛОГ</span>
+
+            <h2 id="catalog-title"
+                th:text="${selectedCategory != null}
+                    ? ${selectedCategory.name}
+                    : 'Выберите свою подписку'">
+                Выберите свою подписку
+            </h2>
+
+            <p th:if="${selectedCategory == null and #strings.isEmpty(searchQuery)}">
+                <span th:text="${#lists.size(products)}">3</span>
+                <span th:text="${#lists.size(products) == 1
+                    ? 'товар'
+                    : (#lists.size(products) == 2
+                        or #lists.size(products) == 3
+                        or #lists.size(products) == 4
+                        ? 'товара'
+                        : 'товаров')}">товаров</span>
+                в каталоге. Сравните тарифы и выберите подходящий.
+            </p>
+
+            <p th:if="${selectedCategory != null
+                and #strings.isEmpty(searchQuery)}">
+                Тарифы этой категории — с ценой и сроком без скрытых условий.
+            </p>
+
+            <p th:if="${!#strings.isEmpty(searchQuery)}">
+                Результаты поиска:
+                <span th:text="${'«' + searchQuery + '»'}">«запрос»</span>
+            </p>
+        </div>
 
         <!-- ПОИСК ТОВАРОВ -->
 
@@ -84,16 +167,16 @@
             <input th:if="${selectedCategory != null}"
                    type="hidden"
                    name="category"
-                   th:value="${selectedCategory.slug}">
+                   th:value="${selectedCategory.slug}" />
 
             <div class="catalog-search-wrapper">
 
                 <input type="search"
                        name="q"
-                       th:href="@{/(q=${searchQuery})}"
-                       placeholder="Поиск программ и подписок..."
+                       th:value="${searchQuery}"
+                       placeholder="Поиск: например, подписка или программа"
                        aria-label="Поиск товаров"
-                       maxlength="100">
+                       maxlength="100" />
 
                 <button type="submit"
                         class="catalog-search-button">
@@ -104,20 +187,9 @@
 
         </form>
 
-        <h2 th:text="${selectedCategory != null}
-            ? ${selectedCategory.name}
-            : 'Каталог товаров'">
-            Каталог товаров
-        </h2>
-
-        <p th:if="${selectedCategory != null}">
-            Товары выбранной категории
-        </p>
-
         <div class="products">
-
-            <div class="product-card"
-                 th:each="product : ${products}">
+            <article class="product-card"
+                     th:each="product : ${products}">
 
                 <!-- ИЗОБРАЖЕНИЕ -->
 
@@ -126,10 +198,18 @@
                     <img th:if="${product.imageUrl != null}"
                          th:src="${product.imageUrl}"
                          th:alt="${product.name}"
-                         loading="lazy">
+                         loading="lazy" />
 
-                    <span th:unless="${product.imageUrl != null}">
+                    <span class="product-image-placeholder"
+                          th:unless="${product.imageUrl != null}"
+                          th:text="${product.name}">
                         DIGITAL STORE
+                    </span>
+
+                    <span class="product-badge"
+                          th:if="${product.active
+                              and minimumPrices[product.id] != null}">
+                        В наличии
                     </span>
 
                 </div>
@@ -152,11 +232,10 @@
                          th:if="${product.active
                              and minimumPrices[product.id] != null}">
 
-                        от
-                        <span th:text="${minimumPrices[product.id]}">
-                            990
-                        </span>
-                        ₽
+                        <span class="product-price-label">от</span>
+                        <span class="product-price-value"
+                              th:text="${minimumPrices[product.id].stripTrailingZeros().toPlainString()}">990</span>
+                        <span class="product-price-currency">₽</span>
 
                     </div>
 
@@ -170,113 +249,232 @@
 
                     </div>
 
-                    <!-- ПЕРЕХОД К ТОВАРУ -->
+                    <!-- ПЕРЕХОД К ВЫБОРУ ТАРИФА -->
 
                     <a class="product-button"
-                       th:href="@{/product/{slug}(slug=${product.slug})}">
-                        Подробнее
+                       th:href="@{/product/{slug}(slug=${product.slug})}"
+                       th:attr="aria-label=${'Выбрать тариф: ' + product.name}">
+                        Выбрать тариф →
                     </a>
 
                 </div>
 
+            </article>
+
+            <!-- ПУСТЫЕ РЕЗУЛЬТАТЫ -->
+
+            <div class="catalog-empty"
+                 th:if="${#lists.isEmpty(products)}">
+
+                <h3 th:text="${!#strings.isEmpty(searchQuery)
+                    ? 'По вашему запросу ничего не найдено'
+                    : (selectedCategory != null
+                        ? 'В этой категории пока нет товаров'
+                        : 'Пока нет опубликованных товаров')}">
+                    Товары не найдены
+                </h3>
+
+                <p th:if="${!#strings.isEmpty(searchQuery)}">
+                    Попробуйте изменить запрос или посмотрите весь каталог.
+                </p>
+
+                <p th:if="${#strings.isEmpty(searchQuery)
+                    and selectedCategory != null}">
+                    Попробуйте выбрать другую категорию.
+                </p>
+
+                <p th:if="${#strings.isEmpty(searchQuery)
+                    and selectedCategory == null}">
+                    Каталог скоро пополнится — загляните позже.
+                </p>
+
+                <a th:href="@{/}"
+                   class="product-button">
+                    Смотреть все товары
+                </a>
+
             </div>
-
         </div>
-
-        <!-- ПУСТАЯ КАТЕГОРИЯ -->
-
-
-        <!-- ПУСТЫЕ РЕЗУЛЬТАТЫ -->
-
-        <div class="catalog-empty"
-             th:if="${#lists.isEmpty(products)}">
-
-            <h3 th:text="${!#strings.isEmpty(searchQuery)
-        ? 'По вашему запросу ничего не найдено'
-        : (selectedCategory != null
-            ? 'В этой категории пока нет товаров'
-            : 'Пока нет опубликованных товаров')}">
-                Товары не найдены
-            </h3>
-
-            <p th:if="${!#strings.isEmpty(searchQuery)}">
-                Попробуйте изменить поисковый запрос.
-            </p>
-
-            <p th:if="${#strings.isEmpty(searchQuery)
-        and selectedCategory != null}">
-                Попробуйте выбрать другую категорию.
-            </p>
-
-            <a th:href="@{/}"
-               class="product-button">
-                Вернуться ко всем товарам
-            </a>
-
-        </div>
-
 
     </section>
 
-    <!-- КАК ЭТО РАБОТАЕТ -->
+    <!-- 5. ПОЧЕМУ REMAR: СНЯТИЕ ВОЗРАЖЕНИЙ -->
+
+    <section class="remar-benefits" aria-labelledby="remar-benefits-title">
+        <div class="remar-section-heading">
+            <span class="remar-kicker">ПОЧЕМУ ЗДЕСЬ</span>
+            <h2 id="remar-benefits-title">Покупка без сюрпризов</h2>
+            <p>Четыре причины оформить заказ именно в REMAR.</p>
+        </div>
+
+        <div class="remar-benefits-grid">
+            <article class="remar-benefit">
+                <span class="remar-benefit-icon" aria-hidden="true">₽</span>
+                <h3>Цена, которую видно заранее</h3>
+                <p>
+                    У каждого тарифа указаны стоимость и срок — вы платите
+                    ровно ту сумму, что на странице товара.
+                </p>
+            </article>
+
+            <article class="remar-benefit">
+                <span class="remar-benefit-icon" aria-hidden="true">✓</span>
+                <h3>Платёж на защищённой странице</h3>
+                <p>
+                    Платёжные данные вводятся на стороне PayAnyWay,
+                    а не на сайте магазина.
+                </p>
+            </article>
+
+            <article class="remar-benefit">
+                <span class="remar-benefit-icon" aria-hidden="true">◎</span>
+                <h3>Заказ не теряется</h3>
+                <p>
+                    Номер заказа и email позволяют в любой момент проверить,
+                    подтвердилась ли оплата.
+                </p>
+            </article>
+
+            <article class="remar-benefit">
+                <span class="remar-benefit-icon" aria-hidden="true">✉</span>
+                <h3>Живая поддержка</h3>
+                <p>
+                    Если что-то пошло не так, менеджер поможет
+                    в Telegram или MAX — достаточно номера заказа.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <!-- 6. КАК ЭТО РАБОТАЕТ: КОРОТКИЙ ПУТЬ К ПОКУПКЕ -->
 
     <section class="remar-how" id="how-it-works" aria-labelledby="remar-how-title">
         <div class="remar-how-heading">
-            <span class="remar-how-kicker">ПРОСТОЙ ПРОЦЕСС ПОКУПКИ</span>
+            <span class="remar-how-kicker">ТРИ ШАГА</span>
             <h2 id="remar-how-title">Как это работает</h2>
-            <p>От выбора подписки до получения товара — всего три шага.</p>
+            <p>От выбора подписки до получения доступа — без лишних действий.</p>
         </div>
 
         <div class="remar-how-steps">
             <article class="remar-how-step">
                 <span class="remar-how-number" aria-hidden="true">01</span>
                 <div class="remar-how-symbol" aria-hidden="true">▦</div>
-                <h3>Выберите товар</h3>
-                <p>Найдите нужный цифровой продукт в каталоге и выберите подходящий тариф.</p>
+                <h3>Выберите товар и тариф</h3>
+                <p>
+                    Откройте карточку товара и сравните тарифы:
+                    цена и срок указаны у каждого варианта.
+                </p>
             </article>
 
             <article class="remar-how-step">
                 <span class="remar-how-number" aria-hidden="true">02</span>
                 <div class="remar-how-symbol" aria-hidden="true">₽</div>
                 <h3>Оформите и оплатите</h3>
-                <p>Укажите email, оформите заказ и оплатите его на защищённой платёжной странице.</p>
+                <p>
+                    Укажите email, подтвердите заказ и оплатите его
+                    на защищённой странице PayAnyWay.
+                </p>
             </article>
 
             <article class="remar-how-step">
                 <span class="remar-how-number" aria-hidden="true">03</span>
                 <div class="remar-how-symbol" aria-hidden="true">✉</div>
-                <h3>Получите товар</h3>
-                <p>После подтверждения оплаты напишите менеджеру в Telegram или MAX для выполнения заказа.</p>
+                <h3>Получите доступ</h3>
+                <p>
+                    После подтверждения оплаты напишите менеджеру
+                    в Telegram или MAX и сообщите номер заказа.
+                </p>
             </article>
+        </div>
+
+        <p class="remar-how-cta">
+            <a class="remar-link-more" href="#catalog">Перейти к каталогу и выбрать тариф →</a>
+        </p>
+    </section>
+
+    <!-- 7. КОРОТКИЙ FAQ: СНИМАЕМ ПОСЛЕДНИЕ ВОЗРАЖЕНИЯ -->
+
+    <section class="remar-faq" id="faq" aria-labelledby="remar-faq-title">
+        <div class="remar-faq-heading">
+            <span class="remar-faq-kicker">ПЕРЕД ПОКУПКОЙ</span>
+            <h2 id="remar-faq-title">Три вопроса, которые задают чаще всего</h2>
+            <p>Ответы — коротко. Полный список — на странице «Частые вопросы».</p>
+        </div>
+
+        <div class="remar-faq-list">
+            <details class="remar-faq-item" open="open">
+                <summary>Как я получу товар после оплаты?</summary>
+                <div class="remar-faq-answer">
+                    <p>
+                        После подтверждения оплаты свяжитесь с менеджером REMAR
+                        в Telegram или MAX и сообщите номер заказа — менеджер
+                        поможет завершить оформление.
+                    </p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Безопасно ли оплачивать на сайте?</summary>
+                <div class="remar-faq-answer">
+                    <p>
+                        Оплата проходит на стороне платёжного сервиса PayAnyWay:
+                        платёжные данные не вводятся на страницах магазина.
+                        После оплаты статус заказа обновляется автоматически.
+                    </p>
+                </div>
+            </details>
+
+            <details class="remar-faq-item">
+                <summary>Как проверить, прошла ли оплата?</summary>
+                <div class="remar-faq-answer">
+                    <p>
+                        Откройте страницу
+                        <a th:href="@{/order-check}">«Проверить оплату»</a>
+                        и укажите номер заказа и email, который использовали
+                        при оформлении.
+                    </p>
+                </div>
+            </details>
+        </div>
+
+        <p class="remar-faq-more">
+            <a class="remar-link-more" th:href="@{/faq}">Все вопросы и ответы →</a>
+        </p>
+    </section>
+
+    <!-- 8. ФИНАЛЬНЫЙ ПРИЗЫВ К ДЕЙСТВИЮ -->
+
+    <section class="remar-cta-band" aria-labelledby="remar-cta-title">
+        <div class="remar-cta-text">
+            <h2 id="remar-cta-title">Готовы оформить заказ?</h2>
+            <p>
+                Выберите товар, сравните тарифы и оформите заказ —
+                это занимает пару минут. Номер заказа сохраните:
+                по нему можно проверить статус оплаты.
+            </p>
+        </div>
+
+        <div class="remar-cta-actions">
+            <a class="remar-cta-primary" href="#catalog">Перейти в каталог</a>
+            <a class="remar-cta-secondary" th:href="@{/order-check}">Проверить оплату</a>
         </div>
     </section>
 
-    <!-- ССЫЛКА НА ОТДЕЛЬНУЮ СТРАНИЦУ FAQ -->
-    <div class="remar-faq-teaser">
-        <div>
-            <h2>Остались вопросы?</h2>
-            <p>Ответы о покупке, оплате и получении цифровых товаров.</p>
-        </div>
-        <a th:href="@{/faq}" href="/faq">Частые вопросы <span aria-hidden="true">→</span></a>
-    </div>
+    <!-- 9. ПОМОЩЬ ПО ЗАКАЗУ -->
 
-    <!-- ПОМОЩЬ ПОКУПАТЕЛЯМ -->
-
-    <section class="site-support" id="support">
-
-        <h2>Нужна помощь?</h2>
+    <section class="site-support" id="support" aria-labelledby="site-support-title">
+        <h2 id="site-support-title">Нужна помощь с заказом?</h2>
 
         <p>
-            Если вы уже оформили заказ, сохраните
-            его номер. По нему и email можно
-            проверить статус оплаты.
+            Если заказ уже оформлен, сохраните его номер: вместе с email
+            он позволяет проверить статус оплаты в любое время.
+            По вопросам заказа напишите менеджеру в Telegram или MAX.
         </p>
 
         <a class="site-support-link"
            th:href="@{/order-check}">
             Проверить оплату
         </a>
-
     </section>
 
 </main>
