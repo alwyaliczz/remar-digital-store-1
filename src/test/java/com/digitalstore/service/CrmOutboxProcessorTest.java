@@ -53,7 +53,7 @@ class CrmOutboxProcessorTest {
         order.setId(42L);
 
         // Имитируем одну запись из crm_outbox
-        doAnswer(invocation -> {
+        lenient().doAnswer(invocation -> {
 
             RowMapper<?> mapper =
                     invocation.getArgument(1);
@@ -69,6 +69,27 @@ class CrmOutboxProcessorTest {
         }).when(jdbcTemplate).query(
                 anyString(),
                 ArgumentMatchers.<RowMapper<Object>>any()
+        );
+
+        // Тот же результат для запроса конкретного заказа:
+        // processOrder использует перегрузку query с параметром.
+        lenient().doAnswer(invocation -> {
+
+            RowMapper<?> mapper =
+                    invocation.getArgument(1);
+
+            ResultSet rs = mock(ResultSet.class);
+
+            when(rs.getLong("id")).thenReturn(7L);
+            when(rs.getLong("order_id")).thenReturn(42L);
+            when(rs.getInt("attempts")).thenReturn(0);
+
+            return List.of(mapper.mapRow(rs, 0));
+
+        }).when(jdbcTemplate).query(
+                anyString(),
+                ArgumentMatchers.<RowMapper<Object>>any(),
+                any(Object[].class)
         );
 
         when(orderRepository.findByIdWithDetails(42L))
@@ -111,6 +132,24 @@ class CrmOutboxProcessorTest {
         processor.processNext();
 
         assertUpdateState("SENT");
+    }
+
+    @Test
+    void processOrderSendsRequestedOrderImmediately()
+            throws Exception {
+
+        when(crmClient.send(payload))
+                .thenReturn(
+                        new CrmWebhookClient.CrmResponse(
+                                202, null
+                        )
+                );
+
+        assertThat(processor.processOrder(42L)).isTrue();
+
+        assertUpdateState("SENT");
+        verify(orderRepository)
+                .findByIdWithDetails(42L);
     }
 
     // ==========================================
@@ -184,6 +223,46 @@ class CrmOutboxProcessorTest {
         processor.processNext();
 
         assertUpdateState("DEAD");
+    }
+
+    @Test
+    void configurationErrorMarksJobAsDead() throws Exception {
+
+        when(crmClient.send(payload))
+                .thenThrow(
+                        new IllegalStateException(
+                                "Не настроены реквизиты CRM"
+                        )
+                );
+
+        processor.processNext();
+
+        assertUpdateState("DEAD");
+    }
+
+    @Test
+    void http400MarksJobAsDeadAndStoresCrmError()
+            throws Exception {
+
+        when(crmClient.send(payload))
+                .thenReturn(
+                        new CrmWebhookClient.CrmResponse(
+                                400,
+                                null,
+                                "{\"error\":{\"code\":\"validation_error\","
+                                        + "\"message\":\"amount\"}}"
+                        )
+                );
+
+        processor.processNext();
+
+        assertUpdateState("DEAD");
+
+        Object[] args = getUpdateArguments();
+
+        // SQL, attempt, HTTP, error, jobId
+        assertThat((String) args[3])
+                .contains("validation_error");
     }
 
     // ==========================================

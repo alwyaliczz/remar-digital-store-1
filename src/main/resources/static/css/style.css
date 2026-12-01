@@ -338,6 +338,87 @@ main p {
 }
 
 /* ============================= */
+/* КНОПКИ МЕССЕНДЖЕРОВ */
+/* ============================= */
+
+/* Показываются только на странице оплаченного заказа */
+
+.order-messengers {
+    margin-top: 22px;
+}
+
+.order-messengers-title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #d7d8e3;
+}
+
+.order-messengers-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.messenger-button {
+    flex: 1 1 160px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 22px;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.messenger-button:hover {
+    opacity: 0.92;
+    transform: translateY(-2px);
+}
+
+/* Фирменный цвет Telegram */
+
+.messenger-button-telegram {
+    background: #2aabee;
+}
+
+/* Фирменный градиент MAX */
+
+.messenger-button-max {
+    background: linear-gradient(135deg, #7b5cff, #2e7bff);
+}
+
+.messenger-copy-button {
+    margin-top: 12px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #a995ff;
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.messenger-copy-button[data-copied="true"] {
+    color: #4ade80;
+}
+
+.messenger-copy-hint {
+    margin: 8px 0 0;
+}
+
+@media (max-width: 480px) {
+
+    .messenger-button {
+        flex-basis: 100%;
+    }
+}
+
+
+/* ============================= */
 /* ADMIN PANEL */
 /* ============================= */
 
@@ -2589,6 +2670,26 @@ html { scroll-behavior: smooth; }
     font-size: 13px;
     line-height: 1.6;
 }
+
+/* Предпросмотр сообщения в настройках мессенджеров */
+
+.admin-settings-preview {
+    display: block;
+    margin: 10px 0;
+    padding: 14px 16px;
+
+    background: #17171f;
+    border: 1px solid #333344;
+    border-radius: 10px;
+
+    color: #d7d8e3;
+    font-size: 13px;
+    line-height: 1.6;
+
+    /* Переводы строк из шаблона показываем как есть */
+    white-space: pre-line;
+}
+
 
 /* Чек-лист готовности к публикации */
 

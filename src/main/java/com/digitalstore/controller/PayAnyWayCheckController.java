@@ -30,6 +30,11 @@ public class PayAnyWayCheckController {
                     PayAnyWayCheckController.class
             );
 
+    private static final int MAX_RECEIPT_EMAIL_LENGTH = 64;
+
+    private static final BigDecimal MAX_RECEIPT_ITEM_PRICE =
+            new BigDecimal("42949672.95");
+
     private static final Set<String> VALID_VAT = Set.of(
             "none", "vat0", "vat5", "vat105",
             "vat7", "vat107", "vat10", "vat110",
@@ -180,6 +185,28 @@ public class PayAnyWayCheckController {
                         "receipt",
                         buildReceipt(result.order())
                 );
+
+            } else if ("200".equals(code)
+                    && result.order() != null
+                    && isReceiptConfigurationValid()) {
+
+                // Для уже оплаченного заказа чек не обязателен
+                // для проведения платежа. Если фискальные настройки
+                // корректны, возвращаем его для полноты ответа.
+                try {
+                    response.put(
+                            "receipt",
+                            buildReceipt(result.order())
+                    );
+                } catch (IllegalStateException
+                         | ArithmeticException exception) {
+
+                    log.warn(
+                            "PayAnyWay Check: не удалось сформировать "
+                                    + "чек для оплаченного заказа: {}",
+                            exception.getMessage()
+                    );
+                }
             }
 
             log.info(
@@ -232,6 +259,7 @@ public class PayAnyWayCheckController {
 
         if (order.getEmail() == null
                 || order.getEmail().isBlank()
+                || order.getEmail().length() > MAX_RECEIPT_EMAIL_LENGTH
                 || order.getTotalPrice() == null) {
 
             throw new IllegalStateException(
@@ -244,6 +272,13 @@ public class PayAnyWayCheckController {
                         2,
                         RoundingMode.UNNECESSARY
                 );
+
+        if (price.compareTo(MAX_RECEIPT_ITEM_PRICE) > 0) {
+
+            throw new IllegalStateException(
+                    "Сумма позиции превышает лимит PayAnyWay"
+            );
+        }
 
         String productName = order.getProductName();
         String variantName = order.getVariantName();
@@ -306,23 +341,35 @@ public class PayAnyWayCheckController {
     // ПРОВЕРКА НАСТРОЕК ФИСКАЛИЗАЦИИ
     // ==========================================
 
+    private boolean isReceiptConfigurationValid() {
+
+        return vat != null
+                && paymentObject != null
+                && paymentMethod != null
+                && VALID_VAT.contains(vat)
+                && VALID_OBJECTS.contains(paymentObject)
+                && VALID_METHODS.contains(paymentMethod);
+    }
+
     private void validateReceiptConfiguration() {
 
-        if (!VALID_VAT.contains(vat)) {
+        if (vat == null || !VALID_VAT.contains(vat)) {
 
             throw new IllegalStateException(
                     "Некорректная ставка НДС PayAnyWay"
             );
         }
 
-        if (!VALID_OBJECTS.contains(paymentObject)) {
+        if (paymentObject == null
+                || !VALID_OBJECTS.contains(paymentObject)) {
 
             throw new IllegalStateException(
                     "Не настроен предмет расчёта PayAnyWay"
             );
         }
 
-        if (!VALID_METHODS.contains(paymentMethod)) {
+        if (paymentMethod == null
+                || !VALID_METHODS.contains(paymentMethod)) {
 
             throw new IllegalStateException(
                     "Не настроен способ расчёта PayAnyWay"

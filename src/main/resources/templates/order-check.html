@@ -136,6 +136,9 @@
                 с менеджером и сообщите номер заказа.
             </p>
 
+            <div th:replace="~{fragments/order-messengers
+                :: orderMessengers}"></div>
+
         </div>
 
         <!-- ЗАКАЗ ОЖИДАЕТ ОПЛАТЫ -->
@@ -198,6 +201,9 @@
     </div>
 
 </main>
+
+<script th:src="@{/js/messenger-links.js(v=1)}"
+        defer></script>
 
 </body>
 </html>

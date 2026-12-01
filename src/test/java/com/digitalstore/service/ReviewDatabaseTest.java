@@ -25,7 +25,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = "crm.enabled=false")
 @ActiveProfiles("test")
 @Transactional
 class ReviewDatabaseTest {

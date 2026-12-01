@@ -32,7 +32,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers(
                                 "/api/payanyway/pay",
-                                "/api/payanyway/check"
+                                "/api/payanyway/check",
+                                "/api/payanyway/notify"
                         )
                 )
 
@@ -55,7 +56,8 @@ public class SecurityConfig {
                                 "/order-check",
                                 "/order-check/**",
                                 "/api/payanyway/pay",
-                                "/api/payanyway/check"
+                                "/api/payanyway/check",
+                                "/api/payanyway/notify"
                         ).permitAll()
 
                         .requestMatchers("/admin/**")

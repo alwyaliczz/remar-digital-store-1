@@ -209,8 +209,10 @@ class PayAnyWayCheckControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultCode")
                         .value("200"))
-                .andExpect(jsonPath("$.receipt")
-                        .doesNotExist());
+                .andExpect(jsonPath("$.receipt.client.email")
+                        .value("test@example.com"))
+                .andExpect(jsonPath("$.receipt.items[0].name")
+                        .value("Тестовый товар - 1 месяц"));
     }
 
     // ==========================================
@@ -292,6 +294,47 @@ class PayAnyWayCheckControllerTest {
     // ==========================================
     // ОТСУТСТВУЮТ ФИСКАЛЬНЫЕ НАСТРОЙКИ
     // ==========================================
+
+    @Test
+    void completedOrderWithoutReceiptConfigurationStillReturns200()
+            throws Exception {
+
+        PayAnyWayCheckController unconfigured =
+                new PayAnyWayCheckController(
+                        checkService,
+                        signatureService,
+                        "",
+                        "",
+                        ""
+                );
+
+        MockMvc unconfiguredMvc =
+                MockMvcBuilders
+                        .standaloneSetup(unconfigured)
+                        .build();
+
+        when(checkService.check(anyMap()))
+                .thenReturn(
+                        new PayAnyWayCheckService.CheckResult(
+                                "200",
+                                "990.00",
+                                order
+                        )
+                );
+
+        unconfiguredMvc.perform(post(URL)
+                        .param("MNT_ID", "54600817")
+                        .param(
+                                "MNT_TRANSACTION_ID",
+                                "DS-TEST123"
+                        )
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultCode")
+                        .value("200"))
+                .andExpect(jsonPath("$.receipt")
+                        .doesNotExist());
+    }
 
     @Test
     void missingReceiptConfigurationReturns503()

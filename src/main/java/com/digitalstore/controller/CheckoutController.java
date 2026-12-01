@@ -1,8 +1,12 @@
 
 package com.digitalstore.controller;
 
+import com.digitalstore.dto.ContactLinks;
 import com.digitalstore.entity.Order;
 import com.digitalstore.entity.ProductVariant;
+import com.digitalstore.enums.OrderStatus;
+import com.digitalstore.service.ContactLinkService;
+import com.digitalstore.service.CrmOutboxProcessor;
 import com.digitalstore.service.OrderService;
 import com.digitalstore.service.PayAnyWayPaymentService;
 
@@ -10,6 +14,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -21,18 +29,32 @@ import java.util.UUID;
 @RequestMapping("/checkout")
 public class CheckoutController {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(
+                    CheckoutController.class
+            );
+
     private static final String SESSION_ORDER_KEY =
             "checkoutOrderNumber";
 
     private final OrderService orderService;
     private final PayAnyWayPaymentService paymentService;
+    private final ContactLinkService contactLinkService;
+    private final ObjectProvider<CrmOutboxProcessor>
+            crmOutboxProcessorProvider;
 
     public CheckoutController(
             OrderService orderService,
-            PayAnyWayPaymentService paymentService
+            PayAnyWayPaymentService paymentService,
+            ContactLinkService contactLinkService,
+            ObjectProvider<CrmOutboxProcessor>
+                    crmOutboxProcessorProvider
     ) {
         this.orderService = orderService;
         this.paymentService = paymentService;
+        this.contactLinkService = contactLinkService;
+        this.crmOutboxProcessorProvider =
+                crmOutboxProcessorProvider;
     }
 
     // ==========================================
@@ -81,7 +103,40 @@ public class CheckoutController {
                 order.getOrderNumber()
         );
 
+        // Пытаемся отправить заказ в CRM сразу,
+        // до перехода покупателя на страницу заказа.
+        // При недоступности CRM заказ уже лежит
+        // в crm_outbox и будет повторён планировщиком.
+
+        sendOrderToCrm(order);
+
         return "redirect:/checkout/order";
+    }
+
+    private void sendOrderToCrm(Order order) {
+
+        CrmOutboxProcessor processor =
+                crmOutboxProcessorProvider.getIfAvailable();
+
+        if (processor == null) {
+            return;
+        }
+
+        try {
+
+            processor.processOrder(order.getId());
+
+        } catch (RuntimeException exception) {
+
+            // Ошибка отправки не должна ломать оформление.
+            // Задание остаётся в очереди.
+
+            log.warn(
+                    "CRM: не удалось отправить заказ сразу, orderId={}",
+                    order.getId(),
+                    exception
+            );
+        }
     }
 
     // ==========================================
@@ -131,7 +186,40 @@ public class CheckoutController {
 
         model.addAttribute("order", order);
 
+        addContactLinks(model, order);
+
         return "order";
+    }
+
+    /**
+     * Кнопки Telegram и MAX показываем только после оплаты.
+     * Ссылки на рабочие аккаунты компании задаются в админке.
+     */
+    private void addContactLinks(
+            Model model,
+            Order order
+    ) {
+
+        if (order.getStatus() != OrderStatus.COMPLETED) {
+            return;
+        }
+
+        ContactLinks links = contactLinkService.getLinks(order);
+
+        model.addAttribute(
+                "contactTelegramUrl",
+                links.telegramUrl()
+        );
+
+        model.addAttribute(
+                "contactMaxUrl",
+                links.maxUrl()
+        );
+
+        model.addAttribute(
+                "contactMessage",
+                links.message()
+        );
     }
 
     // ==========================================

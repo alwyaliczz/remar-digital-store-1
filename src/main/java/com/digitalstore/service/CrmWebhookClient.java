@@ -268,25 +268,40 @@ public class CrmWebhookClient {
                         )
                         .build();
 
-        HttpResponse<Void> response =
+        HttpResponse<String> response =
                 httpClient.send(
                         request,
-                        HttpResponse.BodyHandlers.discarding()
+                        HttpResponse.BodyHandlers.ofString(
+                                StandardCharsets.UTF_8
+                        )
                 );
 
         return new CrmResponse(
                 response.statusCode(),
                 response.headers()
                         .firstValue("Retry-After")
-                        .orElse(null)
+                        .orElse(null),
+                response.body()
         );
     }
 
 
     public record CrmResponse(
             int statusCode,
-            String retryAfter
+            String retryAfter,
+            String body
     ) {
+
+        /**
+         * Удобный конструктор для случаев,
+         * когда тело ответа не важно.
+         */
+        public CrmResponse(
+                int statusCode,
+                String retryAfter
+        ) {
+            this(statusCode, retryAfter, null);
+        }
     }
 
 

@@ -39,3 +39,16 @@ build/
 /import/
 build.log
 app.log
+
+# Локальные артефакты запуска (логи, pid-файлы, ngrok-туннель)
+app-run.log
+app-run.err
+app-run.pid
+cfd.log
+cfd.pid
+ngrok.log
+ngrok.err
+ngrok.out
+ngrok.pid
+tunnel-url.txt
+

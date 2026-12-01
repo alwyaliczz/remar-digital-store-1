@@ -24,6 +24,10 @@ public class OrderService {
                     "^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
             );
 
+    // PayAnyWay принимает email покупателя в чеке
+    // длиной не более 64 символов.
+    private static final int MAX_RECEIPT_EMAIL_LENGTH = 64;
+
     private final OrderRepository orderRepository;
     private final ProductVariantRepository variantRepository;
     private final OrderCreationService orderCreationService;
@@ -91,7 +95,7 @@ public class OrderService {
                 email.trim().toLowerCase(Locale.ROOT);
 
         if (normalizedEmail.isBlank()
-                || normalizedEmail.length() > 255
+                || normalizedEmail.length() > MAX_RECEIPT_EMAIL_LENGTH
                 || !EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
 
             throw new ResponseStatusException(

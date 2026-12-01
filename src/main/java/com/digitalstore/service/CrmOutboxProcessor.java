@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,17 @@ public class CrmOutboxProcessor {
     private static final long[] RETRY_MINUTES = {
             1, 5, 30, 120, 360, 1440
     };
+
+    // Ограничение на длину тела ответа CRM
+    // в логах и в поле last_error.
+    private static final int MAX_ERROR_BODY_LENGTH = 300;
+
+    private static final RowMapper<OutboxJob> OUTBOX_ROW_MAPPER =
+            (rs, rowNum) -> new OutboxJob(
+                    rs.getLong("id"),
+                    rs.getLong("order_id"),
+                    rs.getInt("attempts")
+            );
 
     private final JdbcTemplate jdbcTemplate;
     private final OrderRepository orderRepository;
@@ -77,18 +89,116 @@ public class CrmOutboxProcessor {
                 LIMIT 1
                 FOR UPDATE SKIP LOCKED
                 """,
-                (rs, rowNum) -> new OutboxJob(
-                        rs.getLong("id"),
-                        rs.getLong("order_id"),
-                        rs.getInt("attempts")
-                )
+                OUTBOX_ROW_MAPPER
+        );
+
+        if (!jobs.isEmpty()) {
+            process(jobs.get(0));
+        }
+    }
+
+    // ==========================================
+    // НЕМЕДЛЕННАЯ ОТПРАВКА КОНКРЕТНОГО ЗАКАЗА
+    // ==========================================
+
+    /**
+     * Пытается отправить заказ сразу, не дожидаясь
+     * следующего запуска планировщика. Используется
+     * после создания заказа, чтобы CRM получила
+     * pending до редиректа покупателя.
+     *
+     * При сетевой ошибке задание остаётся в очереди
+     * и будет повторено по обычному расписанию.
+     *
+     * @return true, если задание было взято в обработку
+     */
+    @Transactional
+    public boolean processOrder(Long orderId) {
+
+        if (orderId == null) {
+            return false;
+        }
+
+        List<OutboxJob> jobs = jdbcTemplate.query("""
+                SELECT
+                    id,
+                    order_id,
+                    attempts
+                FROM crm_outbox
+                WHERE order_id = ?
+                  AND state IN ('PENDING', 'RETRY')
+                  AND next_attempt_at <= CURRENT_TIMESTAMP
+                FOR UPDATE SKIP LOCKED
+                """,
+                OUTBOX_ROW_MAPPER,
+                orderId
         );
 
         if (jobs.isEmpty()) {
-            return;
+            return false;
         }
 
-        OutboxJob job = jobs.get(0);
+        process(jobs.get(0));
+        return true;
+    }
+
+    // ==========================================
+    // АЛЕРТ О ЗАВИСШЕЙ ОЧЕРЕДИ
+    // ==========================================
+
+    @Scheduled(
+            fixedDelayString =
+                    "${crm.alert-check-delay-ms:3600000}",
+            initialDelayString =
+                    "${crm.alert-check-initial-delay-ms:60000}"
+    )
+    public void alertIfQueueIsStale() {
+
+        Integer staleJobs = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM crm_outbox
+                WHERE state IN ('PENDING', 'RETRY')
+                  AND created_at <
+                      CURRENT_TIMESTAMP - INTERVAL '24 hours'
+                """,
+                Integer.class
+        );
+
+        if (staleJobs != null && staleJobs > 0) {
+
+            log.error(
+                    "CRM: очередь отправки не пуста более 24 часов, jobs={}",
+                    staleJobs
+            );
+        }
+
+        // Задания в DEAD не ретраятся и требуют
+        // ручного вмешательства администратора.
+        // Сообщаем только о свежих, чтобы не
+        // повторять алерт по старым записям.
+
+        Integer deadJobs = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM crm_outbox
+                WHERE state = 'DEAD'
+                  AND updated_at >
+                      CURRENT_TIMESTAMP - INTERVAL '24 hours'
+                """,
+                Integer.class
+        );
+
+        if (deadJobs != null && deadJobs > 0) {
+
+            log.error(
+                    "CRM: есть задания, требующие вмешательства "
+                            + "(DEAD) за последние 24 часа, jobs={}",
+                    deadJobs
+            );
+        }
+    }
+
+    private void process(OutboxJob job) {
+
         int attempt = job.attempts() + 1;
 
         Order order = orderRepository
@@ -168,18 +278,26 @@ public class CrmOutboxProcessor {
             } else {
 
                 // 400, 401, 409, 413
-                // и другие неожиданные ответы
+                // и другие неожиданные ответы.
+                // Повторять бессмысленно — нужно
+                // исправить данные или настройки.
+
+                String detail =
+                        describeResponse(response);
+
                 markDead(
                         job.id(),
                         attempt,
                         statusCode,
-                        "CRM отклонила запрос"
+                        "CRM отклонила запрос (" + statusCode + "): "
+                                + detail
                 );
 
                 log.error(
-                        "CRM: отклонён заказ {}, HTTP={}",
+                        "CRM: отклонён заказ {}, HTTP={}, ответ={}",
                         job.orderId(),
-                        statusCode
+                        statusCode,
+                        detail
                 );
             }
 
@@ -193,6 +311,26 @@ public class CrmOutboxProcessor {
                     null,
                     "Отправка прервана",
                     null
+            );
+
+        } catch (IllegalArgumentException
+                 | IllegalStateException exception) {
+
+            // Ошибка URL, отсутствующий секрет или
+            // неверный account_id не исчезнут при повторе.
+            // Такое задание сразу уходит в DEAD.
+
+            log.error(
+                    "CRM: ошибка конфигурации, orderId={}",
+                    job.orderId(),
+                    exception
+            );
+
+            markDead(
+                    job.id(),
+                    attempt,
+                    null,
+                    "Ошибка конфигурации CRM"
             );
 
         } catch (Exception exception) {
@@ -340,6 +478,34 @@ public class CrmOutboxProcessor {
                 jobId,
                 error
         );
+    }
+
+    // ==========================================
+    // ОПИСАНИЕ ОТВЕТА CRM ДЛЯ ЛОГА
+    // ==========================================
+
+    private String describeResponse(
+            CrmWebhookClient.CrmResponse response
+    ) {
+
+        String body = response.body();
+
+        if (body == null || body.isBlank()) {
+            return "тело ответа отсутствует";
+        }
+
+        String compact = body
+                .trim()
+                .replaceAll("\\s+", " ");
+
+        if (compact.length() <= MAX_ERROR_BODY_LENGTH) {
+            return compact;
+        }
+
+        return compact.substring(
+                0,
+                MAX_ERROR_BODY_LENGTH
+        ) + "…";
     }
 
     // ==========================================

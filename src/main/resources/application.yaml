@@ -16,6 +16,12 @@ spring:
     username: postgres
     password: ${DB_PASSWORD}
 
+    hikari:
+      # created_at/updated_at в orders — TIMESTAMP без пояса.
+      # Фиксируем таймзону сессии PostgreSQL, чтобы CURRENT_TIMESTAMP
+      # и ORDER_TIME_ZONE давали одинаковый момент времени.
+      connection-init-sql: SET TIME ZONE '${ORDER_TIME_ZONE:Asia/Almaty}'
+
   jpa:
     open-in-view: false
     hibernate:
@@ -62,10 +68,24 @@ payanyway:
   test-mode: ${PAYANYWAY_TEST_MODE:1}
   payment-url: https://payanyway.ru/assistant.htm
 
+  # Если не заданы, используются:
+  # ${app.site.base-url}/checkout/order
+  # ${app.site.base-url}/order-check?payment=failed
+  success-url: ${PAYANYWAY_SUCCESS_URL:}
+  fail-url: ${PAYANYWAY_FAIL_URL:}
+
+  # Данные чека для фискализации (54-ФЗ).
+  # Без НДС: vat=none.
+  # Услуга: payment-object=service.
+  # Полный расчёт: payment-method=full_payment.
+  # Допустимые значения см. PayAnyWayCheckController.
   receipt:
     vat: ${PAYANYWAY_RECEIPT_VAT:}
-    payment-object: ${PAYANYWAY_RECEIPT_OBJECT:}
-    payment-method: ${PAYANYWAY_RECEIPT_METHOD:}
+
+    # Основные имена — как в спецификации PayAnyWay,
+    # старые короткие оставлены для совместимости.
+    payment-object: ${PAYANYWAY_RECEIPT_PAYMENT_OBJECT:${PAYANYWAY_RECEIPT_OBJECT:}}
+    payment-method: ${PAYANYWAY_RECEIPT_PAYMENT_METHOD:${PAYANYWAY_RECEIPT_METHOD:}}
 
 
 
@@ -74,11 +94,21 @@ payanyway:
 # ==========================================
 
 crm:
+  # Включается только на сервере: CRM_ENABLED=true
   enabled: ${CRM_ENABLED:false}
+
+  # Полный URL endpoint без query-параметров.
+  # account_id добавляется автоматически.
   webhook-url: ${CRM_WEBHOOK_URL:https://crm.emaily.space/api/webhooks/site}
+
+  # UUID аккаунта «Сайт» и секрет интеграции.
+  # Секрет передаётся только в заголовке X-Remar-Signature.
   account-id: ${CRM_ACCOUNT_ID:}
   webhook-secret: ${CRM_WEBHOOK_SECRET:}
-  poll-delay-ms: 1000
+
+  poll-delay-ms: ${CRM_POLL_DELAY_MS:1000}
+  alert-check-delay-ms: ${CRM_ALERT_CHECK_DELAY_MS:3600000}
+  alert-check-initial-delay-ms: ${CRM_ALERT_CHECK_INITIAL_DELAY_MS:60000}
 
 
 

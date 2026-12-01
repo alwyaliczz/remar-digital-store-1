@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<!--
+    Кнопки мессенджеров для оплаченного заказа.
+
+    Показываются только при COMPLETED: в модель их добавляют
+    OrderLookupController и CheckoutController. Ссылки берутся
+    из настроек админки, к ним уже добавлен текст сообщения.
+-->
+
+<div class="order-messengers"
+     th:fragment="orderMessengers"
+     th:if="${contactTelegramUrl != null or contactMaxUrl != null}">
+
+    <p class="order-messengers-title">
+        Напишите менеджеру — сообщение с данными заказа уже готово:
+    </p>
+
+    <div class="order-messengers-buttons">
+
+        <a th:if="${contactTelegramUrl != null}"
+           th:href="${contactTelegramUrl}"
+           class="messenger-button messenger-button-telegram"
+           target="_blank"
+           rel="noopener noreferrer">
+            Telegram
+        </a>
+
+        <a th:if="${contactMaxUrl != null}"
+           th:href="${contactMaxUrl}"
+           class="messenger-button messenger-button-max"
+           target="_blank"
+           rel="noopener noreferrer">
+            MAX
+        </a>
+
+    </div>
+
+    <button type="button"
+            class="messenger-copy-button"
+            th:if="${contactMessage != null}"
+            th:attr="data-copy-message=${contactMessage}">
+        Скопировать сообщение
+    </button>
+
+    <p class="checkout-hint messenger-copy-hint"
+       th:if="${contactMessage != null}">
+        Если чат открылся без текста,
+        скопируйте сообщение и вставьте его в чат.
+    </p>
+
+</div>
+
+</body>
+</html>

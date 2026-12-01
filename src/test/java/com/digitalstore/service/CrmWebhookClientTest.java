@@ -1,9 +1,18 @@
 
 package com.digitalstore.service;
 
+import com.digitalstore.entity.Order;
+import com.digitalstore.enums.OrderStatus;
+
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -69,5 +78,52 @@ class CrmWebhookClientTest {
         );
 
         assertThat(first).isNotEqualTo(second);
+    }
+
+    @Test
+    void completedOrderPayloadContainsPaidStatusAndPaidAt() {
+
+        JsonMapper mapper = JsonMapper.builder().build();
+
+        CrmWebhookClient client = new CrmWebhookClient(
+                mapper,
+                true,
+                "https://crm.emaily.space/api/webhooks/site",
+                "123e4567-e89b-12d3-a456-426614174000",
+                "test-secret",
+                "Asia/Almaty"
+        );
+
+        Order order = new Order();
+
+        order.setOrderNumber("TEST-PAID-1");
+        order.setProductName("ChatGPT Plus");
+        order.setVariantName("1 месяц");
+        order.setTotalPrice(new BigDecimal("990.00"));
+        order.setEmail("customer@example.com");
+        order.setStatus(OrderStatus.COMPLETED);
+
+        order.setCreatedAt(
+                LocalDateTime.of(2026, 11, 17, 15, 30)
+        );
+
+        order.setPaidAt(
+                OffsetDateTime.parse(
+                        "2026-11-17T12:26:54+03:00"
+                )
+        );
+
+        JsonNode payload = mapper.readTree(
+                client.buildPayload(order)
+        );
+
+        assertThat(payload.get("payment_status").asText())
+                .isEqualTo("paid");
+
+        assertThat(payload.get("paid_at").asText())
+                .isEqualTo("2026-11-17T12:26:54+03:00");
+
+        assertThat(payload.get("created_at").asText())
+                .isEqualTo("2026-11-17T15:30+05:00");
     }
 }
