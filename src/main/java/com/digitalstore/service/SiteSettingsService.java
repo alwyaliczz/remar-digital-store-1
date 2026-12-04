@@ -49,6 +49,10 @@ public class SiteSettingsService {
 
         form.setTelegramUrl(settings.getTelegramUrl());
         form.setMaxUrl(settings.getMaxUrl());
+        form.setSinceYear(settings.getSinceYear());
+        form.setCompletedOrders(settings.getCompletedOrders());
+        form.setCookieNoticeEnabled(settings.isCookieNoticeVisible());
+        form.setCookieNoticeText(settings.getCookieNoticeText());
 
         return form;
     }
@@ -76,6 +80,14 @@ public class SiteSettingsService {
 
         settings.setTelegramUrl(telegramUrl);
         settings.setMaxUrl(maxUrl);
+        settings.setSinceYear(form.getSinceYear());
+        settings.setCompletedOrders(form.getCompletedOrders());
+        settings.setCookieNoticeEnabled(
+                Boolean.TRUE.equals(form.getCookieNoticeEnabled())
+        );
+        settings.setCookieNoticeText(
+                normalizeNoticeText(form.getCookieNoticeText())
+        );
         settings.setUpdatedAt(LocalDateTime.now());
 
         repository.save(settings);
@@ -128,5 +140,21 @@ public class SiteSettingsService {
         }
 
         return value;
+    }
+
+    /**
+     * Текст уведомления о cookie сохраняется без лишних
+     * пробелов по краям, пустой текст — как {@code null}:
+     * тогда витрина показывает текст по умолчанию.
+     */
+    static String normalizeNoticeText(String rawText) {
+
+        if (rawText == null) {
+            return null;
+        }
+
+        String value = rawText.trim();
+
+        return value.isEmpty() ? null : value;
     }
 }

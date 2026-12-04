@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<!--
+  Общие мета-теги публичных страниц.
+
+  Страница передаёт готовый PageMeta (title, description, canonical,
+  картинка, тип, robots), а шаблон только выводит значения. Поэтому
+  правка в одном месте меняет разметку всего магазина, а тексты
+  заголовков и описаний остаются в SeoService под тестами.
+-->
+<th:block th:fragment="seoMeta(page)">
+
+    <title th:text="${page.title}">REMAR — цифровые подписки</title>
+
+    <meta name="description" th:content="${page.description}" />
+
+    <meta name="robots" th:content="${page.robots}" />
+
+    <link rel="canonical"
+          th:if="${page.canonicalUrl != null}"
+          th:href="${page.canonicalUrl}" />
+
+    <!-- Open Graph: превью ссылки в мессенджерах и соцсетях -->
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="REMAR" />
+    <meta property="og:type" th:content="${page.ogType}" />
+    <meta property="og:title" th:content="${page.title}" />
+    <meta property="og:description" th:content="${page.description}" />
+    <meta property="og:url"
+          th:if="${page.canonicalUrl != null}"
+          th:content="${page.canonicalUrl}" />
+    <meta property="og:image"
+          th:if="${page.hasImage()}"
+          th:content="${page.imageUrl}" />
+
+    <!-- Twitter/X -->
+    <meta name="twitter:card"
+          th:content="${page.hasImage()}
+            ? 'summary_large_image'
+            : 'summary'" />
+    <meta name="twitter:title" th:content="${page.title}" />
+    <meta name="twitter:description" th:content="${page.description}" />
+    <meta name="twitter:image"
+          th:if="${page.hasImage()}"
+          th:content="${page.imageUrl}" />
+
+</th:block>
+
+</body>
+
+</html>

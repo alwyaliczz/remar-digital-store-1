@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<!--
+  Подвал сайта.
+
+  Собирает то, что помогает покупателю принять решение:
+  путь к покупке, справку и площадки, где продавец тоже
+  представлен. Ссылки на маркетплейсы приходят из админки
+  и не показываются, пока их нет.
+-->
+<footer class="site-footer"
+        th:fragment="siteFooter">
+
+    <div class="site-footer-inner">
+
+        <div class="site-footer-brand">
+
+            <a class="site-footer-logo"
+               th:href="@{/}"
+               aria-label="REMAR — главная страница">
+                REMAR
+            </a>
+
+            <p>
+                Цифровые подписки, ключи активации и пополнения.
+                Оплата проходит через PayAnyWay, поддержка —
+                в Telegram и MAX.
+            </p>
+
+        </div>
+
+        <nav class="site-footer-column"
+             aria-label="Покупка">
+
+            <h2>Покупка</h2>
+
+            <a th:href="@{/}">Каталог</a>
+            <a th:href="@{/help/kak-kupit}">Как купить</a>
+            <a th:href="@{/order-check}">Проверить оплату</a>
+
+        </nav>
+
+        <nav class="site-footer-column"
+             aria-label="Помощь">
+
+            <h2>Помощь</h2>
+
+            <a th:href="@{/help}">Справка</a>
+            <a th:href="@{/articles}">Статьи</a>
+            <a th:href="@{/faq}">Частые вопросы</a>
+            <a th:href="@{/about}">О магазине</a>
+
+        </nav>
+
+        <nav class="site-footer-column site-footer-marketplaces"
+             aria-label="Где ещё купить"
+             th:if="${marketplaces != null
+                 and !#lists.isEmpty(marketplaces)}">
+
+            <h2>Где ещё купить</h2>
+
+            <a th:each="marketplace : ${marketplaces}"
+               th:href="${marketplace.url}"
+               th:aria-label="${marketplace.name
+                   + ' — открыть в новой вкладке'}"
+               rel="noopener nofollow"
+               target="_blank"
+               th:text="${marketplace.name}">
+                Маркетплейс
+            </a>
+
+        </nav>
+
+        <nav class="site-footer-column site-footer-legal"
+             aria-label="Документы"
+             th:if="${legalPages != null
+                 and !#lists.isEmpty(legalPages)}">
+
+            <h2>Документы</h2>
+
+            <a th:each="page : ${legalPages}"
+               th:href="@{${page.publicPath}}"
+               th:text="${page.title}">
+                Политика обработки персональных данных
+            </a>
+
+        </nav>
+
+    </div>
+
+    <p class="site-footer-note">
+        © <span th:text="${#temporals.format(
+            #temporals.createNow(), 'yyyy'
+        )}">2026</span> REMAR. Информация на сайте
+        не является публичной офертой.
+    </p>
+
+    <!-- Плашка о cookie: показывается один раз, решение
+         хранится в браузере посетителя. Лежит внутри
+         фрагмента: страницы вставляют только его. -->
+    <th:block th:if="${cookieNotice != null}">
+        <div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+    </th:block>
+
+</footer>
+
+</body>
+</html>

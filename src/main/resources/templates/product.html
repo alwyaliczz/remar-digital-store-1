@@ -4,29 +4,21 @@
 
 <head>
 
-    <title th:text="${product.seoTitle != null
-        and !product.seoTitle.isBlank()}
-        ? ${product.seoTitle}
-        : ${product.name + ' — Digital Store'}">
-        Товар — Digital Store
-    </title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Запрет индексации административного предпросмотра -->
-    <meta name="robots"
-          content="noindex, nofollow"
-          th:if="${noindex == true}">
+    <!-- Заголовок, описание, canonical и Open Graph -->
+    <th:block th:replace="~{fragments/seo-meta :: seoMeta(${seo})}"></th:block>
 
-    <meta name="description"
-          th:content="${product.seoDescription != null
-          and !product.seoDescription.isBlank()}
-          ? ${product.seoDescription}
-          : ${product.description}">
-
-    <!-- Основной адрес страницы для поисковых систем -->
-    <link rel="canonical"
-          th:if="${canonicalUrl != null}"
-          th:href="${canonicalUrl}">
-
+    <!-- Микроразметка: товар с тарифами и хлебные крошки -->
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${productJsonLd != null}"
+            th:utext="${productJsonLd}"></script>
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${breadcrumbsJsonLd != null}"
+            th:utext="${breadcrumbsJsonLd}"></script>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -264,6 +256,28 @@
         <div class="product-description-content"
              th:utext="${descriptionHtml}">
         </div>
+
+    </section>
+
+    <!-- ПОМОЩЬ ПО ЗАКАЗУ -->
+
+    <section class="product-help"
+             aria-labelledby="product-help-title">
+
+        <h2 id="product-help-title">Как проходит покупка</h2>
+
+        <p>
+            Выберите тариф, оформите заказ с email и оплатите его
+            на защищённой странице PayAnyWay. После подтверждения
+            оплаты напишите менеджеру в Telegram или MAX —
+            он передаст товар.
+        </p>
+
+        <p class="product-help-links">
+            <a th:href="@{/help/kak-kupit}">Инструкция по покупке</a>
+            <a th:href="@{/order-check}">Проверить оплату</a>
+            <a th:href="@{/faq}">Частые вопросы</a>
+        </p>
 
     </section>
 
@@ -575,6 +589,9 @@
     </section>
 
 </main>
+
+<footer th:if="${previewMode != true}"
+        th:replace="~{fragments/site-footer :: siteFooter}"></footer>
 
 
 <!-- Переключение фото в галерее -->

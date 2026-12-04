@@ -3,9 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Часто задаваемые вопросы — REMAR</title>
-    <meta name="description" content="Ответы на вопросы о покупке цифровых товаров, оплате, проверке заказа и получении товара в REMAR.">
-    <link rel="canonical" th:href="${faqCanonicalUrl}">
+
+    <!-- Заголовок, описание, canonical и Open Graph -->
+    <th:block th:replace="~{fragments/seo-meta :: seoMeta(${seo})}"></th:block>
+
+    <!-- Микроразметка FAQPage: вопросы и ответы те же, что на странице -->
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${faqJsonLd != null}"
+            th:utext="${faqJsonLd}"></script>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -19,54 +26,81 @@
     <section class="remar-faq remar-faq-page" id="faq" aria-labelledby="remar-faq-title">
         <div class="remar-faq-heading">
             <span class="remar-faq-kicker">ПОМОЩЬ ПЕРЕД ПОКУПКОЙ</span>
-            <h2 id="remar-faq-title">Часто задаваемые вопросы</h2>
+            <h1 id="remar-faq-title">Часто задаваемые вопросы</h1>
             <p>Коротко о покупке, оплате и получении цифровых товаров в REMAR.</p>
         </div>
 
-        <div class="remar-faq-list">
-            <details class="remar-faq-item">
-                <summary>Как купить цифровой товар на REMAR?</summary>
-                <div class="remar-faq-answer">
-                    <p>Выберите товар в каталоге, откройте его страницу, укажите подходящий тариф и оформите заказ с вашим email. После этого перейдите к оплате.</p>
-                </div>
-            </details>
+        <!-- Вопросы приходят из админки: тот же список питает
+             разметку FAQPage и файл llms.txt -->
+        <nav class="remar-faq-topics"
+             th:if="${faqGroups != null and !#lists.isEmpty(faqGroups)}"
+             aria-label="Темы вопросов">
 
-            <details class="remar-faq-item">
-                <summary>Как я получу товар после оплаты?</summary>
-                <div class="remar-faq-answer">
-                    <p>После подтверждения оплаты свяжитесь с менеджером REMAR через Telegram или MAX по ссылке, указанной при оформлении заказа. Менеджер поможет выполнить заказ.</p>
-                </div>
-            </details>
+            <a class="remar-faq-topic"
+               th:each="group : ${faqGroups}"
+               th:href="${'#' + group.anchor}"
+               th:text="${group.label}">
+                Оплата
+            </a>
 
-            <details class="remar-faq-item">
-                <summary>Как проверить, прошла ли оплата?</summary>
-                <div class="remar-faq-answer">
-                    <p>Откройте страницу <a th:href="@{/order-check}">«Проверить оплату»</a> и укажите номер заказа и email, использованный при оформлении. Сайт покажет доступный статус оплаты.</p>
-                </div>
-            </details>
+        </nav>
 
-            <details class="remar-faq-item">
-                <summary>Зачем указывать email при оформлении заказа?</summary>
-                <div class="remar-faq-answer">
-                    <p>Email связывается с заказом и используется вместе с его номером для проверки статуса оплаты. Указывайте адрес, к которому у вас есть доступ, и сохраняйте номер заказа.</p>
-                </div>
-            </details>
+        <div class="remar-faq-groups"
+             th:each="group : ${faqGroups}">
 
-            <details class="remar-faq-item">
-                <summary>Как выбрать подходящий тариф?</summary>
-                <div class="remar-faq-answer">
-                    <p>Откройте карточку интересующего товара и сравните доступные варианты и их цены. Условия и срок действия могут отличаться в зависимости от продукта и выбранного тарифа.</p>
-                </div>
-            </details>
+            <h2 class="remar-faq-group-title"
+                th:id="${group.anchor}"
+                th:text="${group.label}">
+                Оформление заказа
+            </h2>
 
-            <details class="remar-faq-item">
-                <summary>Что делать, если возник вопрос по заказу?</summary>
-                <div class="remar-faq-answer">
-                    <p>Обратитесь к менеджеру REMAR через Telegram или MAX. Сообщите номер заказа, чтобы менеджеру было проще разобраться в ситуации.</p>
-                </div>
-            </details>
+            <div class="remar-faq-list">
+
+                <details class="remar-faq-item"
+                         th:each="item : ${group.items}"
+                         th:id="${item.anchor}">
+
+                    <summary th:text="${item.question}">
+                        Вопрос о покупке
+                    </summary>
+
+                    <div class="remar-faq-answer"
+                         th:utext="${item.answerHtml}">
+                        <p>Ответ на вопрос.</p>
+                    </div>
+
+                </details>
+
+            </div>
+
         </div>
+
+        <p class="remar-faq-empty"
+           th:if="${faqGroups == null or #lists.isEmpty(faqGroups)}">
+            Вопросы готовятся. Пока напишите менеджеру в Telegram
+            или MAX — ссылки есть в заказе и на странице проверки
+            оплаты.
+        </p>
+    </section>
+
+    <section class="remar-faq-bottom">
+        <h2>Не нашли ответ?</h2>
+        <p>
+            Напишите менеджеру в Telegram или MAX — ссылки есть
+            в заказе и на странице проверки оплаты.
+        </p>
+        <p class="remar-faq-bottom-links">
+            <a th:href="@{/order-check}">Проверить статус заказа</a>
+            <a th:href="@{/help}">Справка по покупке</a>
+            <a th:href="@{/articles}">Статьи</a>
+            <a th:href="@{/about}">О магазине</a>
+            <a th:href="@{/}">Каталог</a>
+        </p>
     </section>
 </main>
+
+<footer th:replace="~{fragments/site-footer :: siteFooter}"></footer>
+
 </body>
 </html>
+

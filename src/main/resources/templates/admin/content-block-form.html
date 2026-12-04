@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title th:text="${blockId != null}
+        ? 'Редактирование блока — REMAR'
+        : 'Новый блок — REMAR'">
+        Блок
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('content-pages')}"></header>
+
+<main class="admin-container">
+
+    <a class="admin-back-link"
+       th:href="@{/admin/content/pages/{id}/blocks(id=${page.id})}">
+        ← К блокам страницы
+    </a>
+
+    <h1 th:text="${blockId != null}
+        ? 'Редактирование блока'
+        : 'Новый блок'">
+        Новый блок
+    </h1>
+
+    <p>
+        Страница:
+        <strong th:text="${page.title}">Как купить</strong>.
+        Текст блока сразу очищается от опасной разметки:
+        остаются абзацы, списки, выделение и безопасные ссылки.
+    </p>
+
+    <div class="admin-success-message"
+         th:if="${successMessage}"
+         th:text="${successMessage}"></div>
+
+    <div class="admin-error-message"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}"></div>
+
+    <div class="admin-form-wrapper">
+
+        <form th:object="${blockForm}"
+              th:action="@{/admin/content/pages/{id}/blocks/save(
+                  id=${page.id}
+              )}"
+              method="post">
+
+            <input type="hidden"
+                   name="blockId"
+                   th:if="${blockId != null}"
+                   th:value="${blockId}">
+
+            <!-- ВИД -->
+
+            <div class="admin-form-group">
+
+                <label for="blockType">Вид блока *</label>
+
+                <select id="blockType"
+                        th:field="*{blockType}"
+                        required>
+
+                    <option th:each="type : ${blockTypes}"
+                            th:value="${type}"
+                            th:text="${type.label}">
+                        Текст
+                    </option>
+
+                </select>
+
+                <small>
+                    «Текст» выводится как обычный текст,
+                    остальные виды — как разметка.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('blockType')}"
+                     th:errors="*{blockType}">
+                </div>
+
+            </div>
+
+            <!-- ПОДЗАГОЛОВОК -->
+
+            <div class="admin-form-group">
+
+                <label for="heading">Подзаголовок</label>
+
+                <input type="text"
+                       id="heading"
+                       th:field="*{heading}"
+                       maxlength="200"
+                       placeholder="Шаг 1. Выберите тариф">
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('heading')}"
+                     th:errors="*{heading}">
+                </div>
+
+            </div>
+
+            <!-- ТЕКСТ -->
+
+            <div class="admin-form-group">
+
+                <label for="body">Текст блока *</label>
+
+                <textarea id="body"
+                          th:field="*{body}"
+                          rows="10"
+                          maxlength="60000"
+                          required></textarea>
+
+                <small>
+                    Разрешены абзацы, списки, выделение и ссылки
+                    на http(s)-адреса, внутренние пути (/help)
+                    и якоря (#faq). Опасные теги удаляются
+                    при сохранении.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('body')}"
+                     th:errors="*{body}">
+                </div>
+
+            </div>
+
+            <!-- ССЫЛКА -->
+
+            <div class="admin-form-group">
+
+                <label for="linkLabel">Подпись кнопки</label>
+
+                <input type="text"
+                       id="linkLabel"
+                       th:field="*{linkLabel}"
+                       maxlength="120"
+                       placeholder="Проверить оплату">
+
+                <small>
+                    Обязательна для вида «Кнопка-ссылка».
+                    Для остальных видов подпись показывается
+                    текстовой ссылкой под блоком.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('linkLabel')}"
+                     th:errors="*{linkLabel}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="linkUrl">Ссылка</label>
+
+                <input type="text"
+                       id="linkUrl"
+                       th:field="*{linkUrl}"
+                       maxlength="300"
+                       placeholder="/order-check">
+
+                <small>
+                    https://…, http://…, /внутренний-путь
+                    или #якорь.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('linkUrl')}"
+                     th:errors="*{linkUrl}">
+                </div>
+
+            </div>
+
+            <!-- ПОРЯДОК И ВИДИМОСТЬ -->
+
+            <div class="admin-form-group">
+
+                <label for="sortOrder">Порядок</label>
+
+                <input type="number"
+                       id="sortOrder"
+                       th:field="*{sortOrder}"
+                       min="0"
+                       max="999">
+
+                <small>
+                    Меньшее значение — выше на странице.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('sortOrder')}"
+                     th:errors="*{sortOrder}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group admin-checkbox-group">
+
+                <label for="visible">
+                    <input type="checkbox"
+                           id="visible"
+                           th:field="*{visible}">
+                    Показывать покупателю
+                </label>
+
+                <small>
+                    Скрытый блок остаётся в админке, но не выводится
+                    на странице.
+                </small>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-create-button">
+                    Сохранить блок
+                </button>
+
+                <a class="admin-cancel-button"
+                   th:href="@{/admin/content/pages/{id}/blocks(
+                       id=${page.id}
+                   )}">
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -148,6 +148,46 @@ class CheckoutOrderMessengerButtonsTest {
     }
 
     // ==========================================
+    // SEO: СЛУЖЕБНЫЕ СТРАНИЦЫ ЗАКРЫТЫ ОТ ИНДЕКСА
+    // ==========================================
+
+    @Test
+    void checkoutPageIsHiddenFromSearchIndex() throws Exception {
+
+        when(orderService.getAvailableVariant(15L))
+                .thenReturn(variant());
+
+        mockMvc.perform(get("/checkout").param("variantId", "15"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "noindex, nofollow"
+                )))
+                .andExpect(content().string(not(containsString(
+                        "rel=\"canonical\""
+                ))));
+    }
+
+    @Test
+    void orderPageIsHiddenFromSearchIndex() throws Exception {
+
+        when(orderService.getOrderByNumber(ORDER_NUMBER))
+                .thenReturn(order(OrderStatus.PENDING_PAYMENT));
+
+        mockMvc.perform(get("/checkout/order")
+                        .sessionAttr(
+                                "checkoutOrderNumber",
+                                ORDER_NUMBER
+                        ))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "noindex, nofollow"
+                )))
+                .andExpect(content().string(not(containsString(
+                        "rel=\"canonical\""
+                ))));
+    }
+
+    // ==========================================
     // ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
     // ==========================================
 
@@ -174,5 +214,22 @@ class CheckoutOrderMessengerButtonsTest {
         order.setStatus(status);
 
         return order;
+    }
+
+    private static ProductVariant variant() {
+
+        Product product = new Product();
+
+        product.setName("iMazing ключ активации");
+        product.setSlug("imazing");
+
+        ProductVariant variant = new ProductVariant();
+
+        variant.setId(15L);
+        variant.setProduct(product);
+        variant.setName("test-imazing");
+        variant.setPrice(new BigDecimal("10.00"));
+
+        return variant;
     }
 }

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title th:text="${pageId != null}
+        ? 'Редактирование страницы — REMAR'
+        : 'Новая страница — REMAR'">
+        Страница
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('content-pages')}"></header>
+
+<main class="admin-container">
+
+    <a class="admin-back-link"
+       th:href="@{/admin/content/pages}">
+        ← К страницам
+    </a>
+
+    <h1 th:text="${pageId != null}
+        ? 'Редактирование страницы'
+        : 'Новая страница'">
+        Новая страница
+    </h1>
+
+    <p>
+        Заголовок и описание видны в поиске, блоки — текст
+        страницы. Публикация доступна после того, как добавлен
+        хотя бы один видимый блок.
+    </p>
+
+    <div class="admin-success-message"
+         th:if="${successMessage}"
+         th:text="${successMessage}"></div>
+
+    <div class="admin-error-message"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}"></div>
+
+    <div class="admin-hint"
+         th:if="${page != null and page.published}">
+        Страница опубликована. Адрес
+        <strong th:text="${page.publicPath}">/help/kak-kupit</strong>
+        и раздел менять нельзя: они уже попали в поиск
+        и во внешние ссылки.
+    </div>
+
+    <div class="admin-hint"
+         th:if="${page != null and page.section.legal}">
+        Документ магазина. Удалить его нельзя: адрес
+        закреплён за сайтом, а ссылка стоит в подвале.
+        Если снять документ с публикации, адрес начнёт
+        отвечать 404, а ссылка в подвале и в уведомлении
+        о cookie исчезнет.
+    </div>
+
+    <div class="admin-form-wrapper">
+
+        <form th:object="${pageForm}"
+              th:action="@{/admin/content/pages/save}"
+              method="post">
+
+            <input type="hidden"
+                   name="pageId"
+                   th:if="${pageId != null}"
+                   th:value="${pageId}">
+
+            <!-- РАЗДЕЛ -->
+
+            <div class="admin-form-group">
+
+                <label for="section">Раздел *</label>
+
+                <select id="section"
+                        th:field="*{section}"
+                        required>
+
+                    <option th:each="option : ${sections}"
+                            th:value="${option}"
+                            th:text="${option.label}">
+                        Помощь
+                    </option>
+
+                </select>
+
+                <small>
+                    «Помощь» и «Статьи» имеют свои списки:
+                    /help и /articles. Раздел «О магазине» —
+                    одна страница /about, «Документы» —
+                    юридические тексты на /legal/{slug}.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('section')}"
+                     th:errors="*{section}">
+                </div>
+
+            </div>
+
+            <!-- SLUG -->
+
+            <div class="admin-form-group">
+
+                <label for="slug">Адрес страницы (slug) *</label>
+
+                <input type="text"
+                       id="slug"
+                       th:field="*{slug}"
+                       maxlength="120"
+                       pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                       placeholder="kak-kupit">
+
+                <small>
+                    Латинские буквы, цифры и дефисы. Итоговый адрес —
+                    /help/{slug}, /articles/{slug} или /legal/{slug}.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('slug')}"
+                     th:errors="*{slug}">
+                </div>
+
+            </div>
+
+            <!-- ЗАГОЛОВОК -->
+
+            <div class="admin-form-group">
+
+                <label for="title">Заголовок *</label>
+
+                <input type="text"
+                       id="title"
+                       th:field="*{title}"
+                       maxlength="200"
+                       placeholder="Как купить подписку"
+                       required>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('title')}"
+                     th:errors="*{title}">
+                </div>
+
+            </div>
+
+            <!-- ОПИСАНИЕ -->
+
+            <div class="admin-form-group">
+
+                <label for="summary">Краткое описание</label>
+
+                <textarea id="summary"
+                          th:field="*{summary}"
+                          rows="3"
+                          maxlength="300"
+                          placeholder="Одно-два предложения для карточки и meta description"></textarea>
+
+                <small>
+                    Показывается в списке раздела и в сниппете.
+                    Обязательно для публикации.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('summary')}"
+                     th:errors="*{summary}">
+                </div>
+
+            </div>
+
+            <!-- SEO -->
+
+            <div class="admin-form-group">
+
+                <label for="seoTitle">SEO-заголовок</label>
+
+                <input type="text"
+                       id="seoTitle"
+                       th:field="*{seoTitle}"
+                       maxlength="200"
+                       placeholder="Как купить подписку в REMAR — инструкция">
+
+                <small>
+                    Необязательно. Если пусто, берётся заголовок
+                    страницы.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('seoTitle')}"
+                     th:errors="*{seoTitle}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="seoDescription">SEO-описание</label>
+
+                <textarea id="seoDescription"
+                          th:field="*{seoDescription}"
+                          rows="3"
+                          maxlength="300"
+                          placeholder="Описание для поиска, до 300 символов"></textarea>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('seoDescription')}"
+                     th:errors="*{seoDescription}">
+                </div>
+
+            </div>
+
+            <!-- ПОРЯДОК -->
+
+            <div class="admin-form-group">
+
+                <label for="sortOrder">Порядок в разделе</label>
+
+                <input type="number"
+                       id="sortOrder"
+                       th:field="*{sortOrder}"
+                       min="0"
+                       max="999">
+
+                <small>
+                    Меньшее значение показывается раньше:
+                    в списке раздела и в подвале сайта.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('sortOrder')}"
+                     th:errors="*{sortOrder}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-create-button">
+                    Сохранить страницу
+                </button>
+
+                <a class="admin-cancel-button"
+                   th:href="@{/admin/content/pages}">
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- БЛОКИ И ПУБЛИКАЦИЯ -->
+
+    <section class="admin-form-wrapper"
+             th:if="${pageId != null}"
+             aria-labelledby="page-actions-title">
+
+        <h2 id="page-actions-title">Содержимое страницы</h2>
+
+        <p>
+            Блоки собирают текст страницы: абзацы, выноски
+            и кнопки. Без видимого блока публикация недоступна.
+        </p>
+
+        <div class="admin-form-actions">
+
+            <a class="admin-create-button"
+               th:href="@{/admin/content/pages/{id}/blocks(
+                   id=${pageId}
+               )}">
+                Редактировать блоки
+            </a>
+
+            <a class="admin-cancel-button"
+               th:href="@{/admin/content/pages/{id}/preview(
+                   id=${pageId}
+               )}"
+               target="_blank"
+               rel="noopener">
+                Предпросмотр
+            </a>
+
+        </div>
+
+        <div class="admin-form-actions"
+             th:if="${page != null}">
+
+            <form th:if="${page.published}"
+                  th:action="@{/admin/content/pages/{id}/unpublish(
+                      id=${pageId}
+                  )}"
+                  method="post">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit"
+                        class="admin-unpublish-button">
+                    Снять с публикации
+                </button>
+
+            </form>
+
+            <form th:unless="${page.published}"
+                  th:action="@{/admin/content/pages/{id}/publish(
+                      id=${pageId}
+                  )}"
+                  method="post">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit"
+                        class="admin-publish-button">
+                    Опубликовать страницу
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+</body>
+</html>

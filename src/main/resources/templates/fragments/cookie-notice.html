@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<!--
+  Плашка об использовании cookie.
+
+  Появляется при первом заходе на сайт и больше не
+  показывается после нажатия «Понятно»: согласие хранится
+  в localStorage браузера, поэтому сервер не знает, кому
+  плашку показывать. Текст и включение плашки настраиваются
+  в админке (/admin/settings).
+
+  Без JavaScript плашка не показывается: скрытие по кнопке
+  без скрипта невозможно, а постоянно висящее уведомление
+  мешает оформлению заказа.
+-->
+<aside class="cookie-notice"
+       id="cookie-notice"
+       role="region"
+       aria-label="Использование cookie"
+       hidden
+       th:fragment="cookieNotice">
+
+    <p class="cookie-notice-text"
+       th:utext="${cookieNotice.html}">
+        Сайт использует cookie, чтобы заказ оформлялся
+        без ошибок. Подробнее — в разделе
+        «Политика обработки персональных данных».
+    </p>
+
+    <button type="button"
+            class="cookie-notice-button"
+            data-cookie-notice-accept>
+        Понятно
+    </button>
+
+    <script>
+        (function () {
+
+            var STORAGE_KEY = 'remar.cookieNotice';
+            var ACCEPTED = 'accepted';
+
+            var notice = document.getElementById('cookie-notice');
+
+            if (!notice) {
+                return;
+            }
+
+            // Хранилище может быть недоступно (приватный режим,
+            // запрет cookie). Тогда плашка просто показывается
+            // при каждом заходе и не мешает странице работать.
+            try {
+
+                if (window.localStorage.getItem(STORAGE_KEY) === ACCEPTED) {
+                    return;
+                }
+
+            } catch (error) {
+                // Считаем, что согласия нет.
+            }
+
+            notice.hidden = false;
+
+            notice.addEventListener('click', function (event) {
+
+                var button = event.target.closest(
+                        '[data-cookie-notice-accept]');
+
+                if (!button) {
+                    return;
+                }
+
+                notice.hidden = true;
+
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, ACCEPTED);
+                } catch (error) {
+                    // Нечего делать: плашка появится снова.
+                }
+            });
+        }());
+    </script>
+
+</aside>
+
+</body>
+</html>

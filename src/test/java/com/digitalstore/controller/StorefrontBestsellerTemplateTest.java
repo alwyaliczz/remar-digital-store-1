@@ -6,6 +6,8 @@ import com.digitalstore.entity.Product;
 import com.digitalstore.service.CategoryService;
 import com.digitalstore.service.ProductReviewService;
 import com.digitalstore.service.ProductService;
+import com.digitalstore.service.SeoJsonLdService;
+import com.digitalstore.service.SeoService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class StorefrontBestsellerTemplateTest {
 
+    private static final String BASE_URL = "https://remar.test";
+
     private MockMvc mockMvc;
 
     private CategoryService categoryService;
@@ -61,7 +65,9 @@ class StorefrontBestsellerTemplateTest {
         HomeController homeController = new HomeController(
                 categoryService,
                 productService,
-                reviewService
+                reviewService,
+                new SeoService(BASE_URL),
+                mock(SeoJsonLdService.class)
         );
 
         ClassLoaderTemplateResolver resolver =
@@ -188,5 +194,48 @@ class StorefrontBestsellerTemplateTest {
                 ))));
 
         verify(productService, never()).getBestsellerProducts();
+    }
+    // ==========================================
+    // SEO-РАЗМЕТКА ГЛАВНОЙ
+    // ==========================================
+
+    @Test
+    void rendersIndexableSeoMetaOnHomePage() throws Exception {
+
+        when(categoryService.getAllCategories())
+                .thenReturn(List.of(category));
+
+        when(productService.getPublishedProducts())
+                .thenReturn(List.of());
+
+        when(productService.getBestsellerProducts())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "<meta name=\"robots\" content=\"index, follow\" />"
+                )))
+                .andExpect(content().string(containsString(
+                        "property=\"og:type\" content=\"website\""
+                )))
+                .andExpect(content().string(containsString(BASE_URL + "/")));
+    }
+
+    /**
+     * Страница результатов поиска зависит от запроса,
+     * поэтому в индекс не отдаётся, но её ссылки обходятся.
+     */
+    @Test
+    void marksSearchResultPageAsNoindex() throws Exception {
+
+        when(productService.searchProducts("kling", null))
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/").param("q", "kling"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "<meta name=\"robots\" content=\"noindex, follow\" />"
+                )));
     }
 }

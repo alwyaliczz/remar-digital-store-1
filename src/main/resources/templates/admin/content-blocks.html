@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Блоки страницы — REMAR</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('content-pages')}"></header>
+
+<main class="admin-container">
+
+    <a class="admin-back-link"
+       th:href="@{/admin/content/pages}">
+        ← К страницам
+    </a>
+
+    <div class="admin-page-heading">
+        <div>
+            <h1 th:text="${'Блоки: ' + page.title}">
+                Блоки страницы
+            </h1>
+            <p>
+                Порядок блоков — это порядок текста на странице.
+                Скрытые блоки остаются здесь, но не выводятся
+                покупателю.
+            </p>
+        </div>
+
+        <a class="admin-create-button"
+           th:href="@{/admin/content/pages/{id}/blocks/new(
+               id=${page.id}
+           )}">
+            + Добавить блок
+        </a>
+    </div>
+
+    <div class="admin-success-message"
+         th:if="${successMessage}"
+         th:text="${successMessage}"></div>
+
+    <div class="admin-error-message"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}"></div>
+
+    <div class="admin-list-summary">
+        <span>
+            Блоков: <strong th:text="${#lists.size(blocks)}">0</strong>
+        </span>
+        <span class="admin-review-counter">
+            Видимых:
+            <strong th:text="${#lists.size(page.visibleBlocks)}">0</strong>
+        </span>
+        <span class="admin-review-counter">
+            Страница:
+            <strong th:text="${page.statusLabel}">Черновик</strong>
+        </span>
+        <a class="admin-edit-button"
+           th:href="@{/admin/content/pages/{id}/edit(id=${page.id})}">
+            Заголовок и SEO
+        </a>
+    </div>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+            <tr>
+                <th>Порядок</th>
+                <th>Вид</th>
+                <th>Содержимое</th>
+                <th>Ссылка</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="block, stat : ${blocks}">
+
+                <td th:text="${block.sortOrder}">10</td>
+
+                <td>
+                    <strong th:text="${block.typeLabel}">Текст</strong>
+                </td>
+
+                <td>
+                    <strong th:if="${block.heading != null}"
+                            th:text="${block.heading}">
+                        Подзаголовок
+                    </strong>
+
+                    <p class="admin-review-text"
+                       th:text="${#strings.abbreviate(block.body, 140)}">
+                        Текст блока
+                    </p>
+                </td>
+
+                <td>
+                    <a th:if="${block.linkReady}"
+                       th:href="${block.linkUrl}"
+                       rel="noopener"
+                       th:text="${block.linkLabel}">
+                        Ссылка
+                    </a>
+                    <span th:unless="${block.linkReady}"
+                          class="admin-review-meta">
+                        нет
+                    </span>
+                </td>
+
+                <td>
+                    <span class="status-badge"
+                          th:classappend="${block.visible}
+                              ? ' status-active'
+                              : ' status-draft'"
+                          th:text="${block.visible}
+                              ? 'Виден'
+                              : 'Скрыт'">
+                        Виден
+                    </span>
+                </td>
+
+                <td>
+                    <div class="admin-review-actions">
+
+                        <form th:action="@{/admin/content/pages/{id}/blocks/{blockId}/move(
+                                  id=${page.id},
+                                  blockId=${block.id}
+                              )}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+                            <input type="hidden" name="delta" value="-1">
+
+                            <button type="submit"
+                                    class="admin-cancel-button"
+                                    th:disabled="${stat.first}">
+                                ↑
+                            </button>
+
+                        </form>
+
+                        <form th:action="@{/admin/content/pages/{id}/blocks/{blockId}/move(
+                                  id=${page.id},
+                                  blockId=${block.id}
+                              )}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+                            <input type="hidden" name="delta" value="1">
+
+                            <button type="submit"
+                                    class="admin-cancel-button"
+                                    th:disabled="${stat.last}">
+                                ↓
+                            </button>
+
+                        </form>
+
+                        <a class="admin-edit-button"
+                           th:href="@{/admin/content/pages/{id}/blocks/{blockId}/edit(
+                               id=${page.id},
+                               blockId=${block.id}
+                           )}">
+                            Изменить
+                        </a>
+
+                        <form th:action="@{/admin/content/pages/{id}/blocks/{blockId}/delete(
+                                  id=${page.id},
+                                  blockId=${block.id}
+                              )}"
+                              method="post"
+                              onsubmit="return confirm('Удалить блок?')">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="admin-disable-button">
+                                Удалить
+                            </button>
+
+                        </form>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(blocks)}">
+                <td colspan="6" class="admin-empty">
+
+                    <p>
+                        Блоков пока нет. Добавьте первый —
+                        без него страницу нельзя опубликовать.
+                    </p>
+
+                    <a class="admin-create-button"
+                       th:href="@{/admin/content/pages/{id}/blocks/new(
+                           id=${page.id}
+                       )}">
+                        + Добавить блок
+                    </a>
+
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

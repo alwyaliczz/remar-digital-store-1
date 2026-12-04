@@ -11,6 +11,8 @@ import com.digitalstore.entity.ProductVariant;
 import com.digitalstore.service.CategoryService;
 import com.digitalstore.service.ProductReviewService;
 import com.digitalstore.service.ProductService;
+import com.digitalstore.service.SeoJsonLdService;
+import com.digitalstore.service.SeoService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class StorefrontReviewsTemplateTest {
+
+    private static final String BASE_URL = "https://remar.test";
 
     private MockMvc mockMvc;
 
@@ -90,14 +94,17 @@ class StorefrontReviewsTemplateTest {
                 new ProductController(
                         productService,
                         reviewService,
-                        "http://localhost:8080"
+                        new SeoService(BASE_URL),
+                        mock(SeoJsonLdService.class)
                 );
 
         HomeController homeController =
                 new HomeController(
                         categoryService,
                         productService,
-                        reviewService
+                        reviewService,
+                        new SeoService(BASE_URL),
+                        mock(SeoJsonLdService.class)
                 );
 
         AdminReviewController adminReviewController =

@@ -5,14 +5,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title th:text="${selectedCategory != null}
-        ? ${selectedCategory.name} + ' — REMAR'
-        : 'REMAR — подписки и цифровые сервисы с оплатой онлайн'">
-        REMAR — подписки и цифровые сервисы
-    </title>
+    <!-- Заголовок, описание, canonical и Open Graph -->
+    <th:block th:replace="~{fragments/seo-meta :: seoMeta(${seo})}"></th:block>
 
-    <meta name="description"
-          content="Подписки на нейросети, программы и приложения в одном каталоге. Цена и срок тарифа видны до оплаты, платёж проходит на защищённой странице PayAnyWay, статус заказа проверяется по номеру и email." />
+    <!-- Микроразметка: магазин, сайт и список товаров каталога -->
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${organizationJsonLd != null}"
+            th:utext="${organizationJsonLd}"></script>
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${websiteJsonLd != null}"
+            th:utext="${websiteJsonLd}"></script>
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${itemListJsonLd != null}"
+            th:utext="${itemListJsonLd}"></script>
 
     <link rel="stylesheet" th:href="@{/css/style.css}" />
 </head>
@@ -390,6 +398,7 @@
 
         <p class="remar-how-cta">
             <a class="remar-link-more" href="#catalog">Перейти к каталогу и выбрать тариф →</a>
+            <a class="remar-link-more" th:href="@{/help/kak-kupit}">Подробная инструкция по покупке →</a>
         </p>
     </section>
 
@@ -440,6 +449,7 @@
 
         <p class="remar-faq-more">
             <a class="remar-link-more" th:href="@{/faq}">Все вопросы и ответы →</a>
+            <a class="remar-link-more" th:href="@{/help}">Инструкции по покупке →</a>
         </p>
     </section>
 
@@ -479,6 +489,8 @@
     </section>
 
 </main>
+
+<footer th:replace="~{fragments/site-footer :: siteFooter}"></footer>
 
 <!-- Карусель «Хит продаж»: по четыре карточки на десктопе -->
 <script th:src="@{/js/bestsellers.js(v=1)}" defer></script>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <th:block th:replace="~{fragments/seo-meta :: seoMeta(${seo})}"></th:block>
+
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${breadcrumbsJsonLd != null}"
+            th:utext="${breadcrumbsJsonLd}"></script>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main>
+
+    <nav class="remar-faq-breadcrumbs"
+         aria-label="Навигационная цепочка">
+
+        <a th:href="@{/}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${section.label}">Помощь</span>
+
+    </nav>
+
+    <section class="info-hub"
+             aria-labelledby="info-hub-title">
+
+        <span class="remar-faq-kicker"
+              th:if="${section.article}">
+            СТАТЬИ И РАЗБОРЫ
+        </span>
+        <span class="remar-faq-kicker"
+              th:unless="${section.article}">
+            СПРАВКА ПЕРЕД ПОКУПКОЙ
+        </span>
+
+        <h1 id="info-hub-title"
+            th:if="${section.article}">
+            Статьи о цифровых подписках
+        </h1>
+        <h1 id="info-hub-title"
+            th:unless="${section.article}">
+            Помощь: покупка и оплата
+        </h1>
+
+        <p class="info-hub-lead"
+           th:if="${section.article}">
+            Разборы, которые помогают выбрать тариф и понять,
+            как устроена покупка цифровых товаров.
+        </p>
+        <p class="info-hub-lead"
+           th:unless="${section.article}">
+            Пошаговые инструкции: как оформить заказ, оплатить его
+            и получить доступ к покупке.
+        </p>
+
+        <div class="info-hub-grid"
+             th:if="${pages != null and !#lists.isEmpty(pages)}">
+
+            <article class="info-hub-card"
+                     th:each="page : ${pages}">
+
+                <a class="info-hub-card-link"
+                   th:href="@{${page.publicPath}}">
+
+                    <h2 th:text="${page.title}">
+                        Как купить подписку
+                    </h2>
+
+                    <p th:if="${page.summary != null
+                        and !#strings.isEmpty(page.summary)}"
+                       th:text="${page.summary}">
+                        Краткое описание материала.
+                    </p>
+
+                    <span class="info-hub-card-more">
+                        Читать →
+                    </span>
+
+                </a>
+
+            </article>
+
+        </div>
+
+        <p class="info-hub-empty"
+           th:if="${pages == null or #lists.isEmpty(pages)}">
+            Материалы готовятся. Пока ответы на частые вопросы
+            собраны на странице
+            <a th:href="@{/faq}">«Частые вопросы»</a>.
+        </p>
+
+    </section>
+
+    <section class="info-hub-faq"
+             th:if="${faqGroups != null and !#lists.isEmpty(faqGroups)}"
+             aria-labelledby="info-hub-faq-title">
+
+        <h2 id="info-hub-faq-title">Частые вопросы по темам</h2>
+
+        <nav class="info-hub-topics"
+             aria-label="Темы вопросов">
+
+            <a class="info-hub-topic"
+               th:each="group : ${faqGroups}"
+               th:href="${'/faq#' + group.anchor}"
+               th:text="${group.label}">
+                Оплата
+            </a>
+
+        </nav>
+
+    </section>
+
+    <section class="info-hub-links"
+             aria-label="Полезные страницы">
+
+        <a th:href="@{/faq}">Все вопросы и ответы</a>
+        <a th:href="@{/order-check}">Проверить оплату</a>
+        <a th:href="@{/about}">О магазине</a>
+
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/site-footer :: siteFooter}"></footer>
+
+</body>
+</html>

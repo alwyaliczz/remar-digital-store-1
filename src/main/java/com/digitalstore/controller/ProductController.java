@@ -1,16 +1,19 @@
 
 package com.digitalstore.controller;
 
+import com.digitalstore.dto.PageMeta;
 import com.digitalstore.dto.ReviewForm;
 import com.digitalstore.entity.Product;
+import com.digitalstore.entity.ProductImage;
 import com.digitalstore.entity.ProductVariant;
 import com.digitalstore.service.HtmlSanitizer;
 import com.digitalstore.service.ProductReviewService;
 import com.digitalstore.service.ProductService;
+import com.digitalstore.service.SeoJsonLdService;
+import com.digitalstore.service.SeoService;
 
 import jakarta.servlet.http.HttpSession;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Controller
@@ -31,16 +35,19 @@ public class ProductController {
 
     private final ProductService productService;
     private final ProductReviewService reviewService;
-    private final String baseUrl;
+    private final SeoService seoService;
+    private final SeoJsonLdService jsonLdService;
 
     public ProductController(
             ProductService productService,
             ProductReviewService reviewService,
-            @Value("${app.site.base-url}") String baseUrl
+            SeoService seoService,
+            SeoJsonLdService jsonLdService
     ) {
         this.productService = productService;
         this.reviewService = reviewService;
-        this.baseUrl = baseUrl.replaceAll("/+$", "");
+        this.seoService = seoService;
+        this.jsonLdService = jsonLdService;
     }
 
     @GetMapping("/product/{slug}")
@@ -74,16 +81,16 @@ public class ProductController {
         );
 
         // Галерея: главное фото первым
-        model.addAttribute(
-                "galleryImages",
-                productService.getProductImages(product.getId())
-        );
+        List<ProductImage> galleryImages =
+                productService.getProductImages(product.getId());
+
+        model.addAttribute("galleryImages", galleryImages);
 
         // Показываем только активные тарифы
-        model.addAttribute(
-                "variants",
-                productService.getActiveVariants(product.getId())
-        );
+        List<ProductVariant> variants =
+                productService.getActiveVariants(product.getId());
+
+        model.addAttribute("variants", variants);
 
         // На витрине показываем только опубликованные отзывы.
         // Черновики доступны администратору в отдельной панели.
@@ -92,19 +99,99 @@ public class ProductController {
                 reviewService.getProductReviews(product.getId())
         );
 
-        model.addAttribute(
-                "reviewSummary",
-                reviewService.getSummary(product.getId())
+        var reviewSummary = reviewService.getSummary(product.getId());
+
+        model.addAttribute("reviewSummary", reviewSummary);
+
+        // ==========================================
+        // SEO И GEO
+        // ==========================================
+
+        PageMeta seo = seoService.product(
+                product,
+                mainImageUrl(product, galleryImages),
+                true
         );
 
-        // Основной URL товара для поисковых систем
-        String canonicalUrl = baseUrl
-                + "/product/"
-                + product.getSlug();
+        model.addAttribute("seo", seo);
 
-        model.addAttribute("canonicalUrl", canonicalUrl);
+        // Основной URL товара для поисковых систем
+        model.addAttribute("canonicalUrl", seo.canonicalUrl());
+
+        model.addAttribute(
+                "minimumPrice",
+                minimumPrice(variants)
+        );
+
+        model.addAttribute(
+                "productJsonLd",
+                jsonLdService.product(
+                        product,
+                        variants,
+                        galleryImages,
+                        reviewSummary,
+                        seo.canonicalUrl()
+                )
+        );
+
+        model.addAttribute(
+                "breadcrumbsJsonLd",
+                jsonLdService.breadcrumbs(product, seo.canonicalUrl())
+        );
 
         return "product";
+    }
+
+    // ==========================================
+    // ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
+    // ==========================================
+
+    /**
+     * Главное фото: первое из галереи, иначе картинка товара.
+     */
+    static String mainImageUrl(
+            Product product,
+            List<ProductImage> galleryImages
+    ) {
+
+        if (galleryImages != null && !galleryImages.isEmpty()) {
+
+            ProductImage first = galleryImages.get(0);
+
+            if (first != null
+                    && first.getUrl() != null
+                    && !first.getUrl().isBlank()) {
+
+                return first.getUrl();
+            }
+        }
+
+        return product.getImageUrl();
+    }
+
+    static BigDecimal minimumPrice(List<ProductVariant> variants) {
+
+        if (variants == null) {
+            return null;
+        }
+
+        BigDecimal minimum = null;
+
+        for (ProductVariant variant : variants) {
+
+            if (variant == null
+                    || variant.getPrice() == null
+                    || !Boolean.TRUE.equals(variant.getActive())) {
+                continue;
+            }
+
+            if (minimum == null
+                    || variant.getPrice().compareTo(minimum) < 0) {
+                minimum = variant.getPrice();
+            }
+        }
+
+        return minimum;
     }
 
     // ==========================================

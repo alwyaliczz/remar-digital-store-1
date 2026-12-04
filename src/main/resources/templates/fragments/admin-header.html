@@ -83,6 +83,16 @@
             Отзывы
         </a>
 
+        <a th:href="@{/admin/content/pages}"
+           th:classappend="${activePage != null
+               and #strings.startsWith(activePage, 'content')}
+               ? ' active' : ''"
+           th:attr="aria-current=${activePage != null
+               and #strings.startsWith(activePage, 'content')
+               ? 'page' : null}">
+            Контент
+        </a>
+
         <a th:href="@{/admin/settings}"
            th:classappend="${activePage == 'settings'}
                ? ' active' : ''"

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Информационные страницы — REMAR</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/admin-header
+    :: adminHeader('content-pages')}"></header>
+
+<main class="admin-container">
+
+    <div class="admin-page-heading">
+        <div>
+            <h1>Информационные страницы</h1>
+            <p>
+                Справка, статьи, документы магазина и блоки
+                страницы «О магазине». Черновик отвечает 404
+                и не попадает в карту сайта.
+            </p>
+        </div>
+
+        <a class="admin-create-button"
+           th:href="@{/admin/content/pages/new}">
+            + Добавить страницу
+        </a>
+    </div>
+
+    <div class="admin-success-message"
+         th:if="${successMessage}"
+         th:text="${successMessage}"></div>
+
+    <div class="admin-error-message"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}"></div>
+
+    <nav class="admin-content-tabs"
+         aria-label="Разделы контента">
+
+        <a class="active"
+           th:href="@{/admin/content/pages}">Страницы</a>
+        <a th:href="@{/admin/content/faq}">Вопросы и ответы</a>
+        <a th:href="@{/admin/content/marketplaces}">Маркетплейсы</a>
+
+    </nav>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+            <tr>
+                <th>Раздел</th>
+                <th>Страница</th>
+                <th>Блоки</th>
+                <th>Обновлено</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="page : ${pages}">
+
+                <td th:text="${page.sectionLabel}">Помощь</td>
+
+                <td>
+                    <div class="admin-review-product">
+                        <strong th:text="${page.title}">
+                            Как купить подписку
+                        </strong>
+                        <span class="admin-review-meta"
+                              th:text="${page.publicPath}">
+                            /help/kak-kupit
+                        </span>
+                    </div>
+                </td>
+
+                <td>
+                    <span th:text="${#lists.size(page.visibleBlocks)}">
+                        0
+                    </span>
+                    <span class="admin-review-meta"
+                          th:text="${'из ' + #lists.size(page.blocks)}">
+                        из 0
+                    </span>
+                </td>
+
+                <td>
+                    <span th:if="${page.updatedAt != null}"
+                          th:text="${#temporals.format(
+                              page.updatedAt, 'dd.MM.yyyy HH:mm'
+                          )}">
+                        01.01.2026 12:00
+                    </span>
+                    <span th:if="${page.updatedAt == null}">—</span>
+                </td>
+
+                <td>
+                    <span class="status-badge"
+                          th:classappend="${page.published}
+                              ? ' status-active'
+                              : ' status-draft'"
+                          th:text="${page.statusLabel}">
+                        Черновик
+                    </span>
+                </td>
+
+                <td>
+                    <div class="admin-review-actions">
+
+                        <a class="admin-edit-button"
+                           th:href="@{/admin/content/pages/{id}/blocks(
+                               id=${page.id}
+                           )}">
+                            Блоки
+                        </a>
+
+                        <a class="admin-edit-button"
+                           th:href="@{/admin/content/pages/{id}/edit(
+                               id=${page.id}
+                           )}">
+                            Изменить
+                        </a>
+
+                        <a class="admin-cancel-button"
+                           th:if="${page.published}"
+                           th:href="@{${page.publicPath}}"
+                           target="_blank"
+                           rel="noopener">
+                            Открыть
+                        </a>
+
+                        <a class="admin-cancel-button"
+                           th:unless="${page.published}"
+                           th:href="@{/admin/content/pages/{id}/preview(
+                               id=${page.id}
+                           )}"
+                           target="_blank"
+                           rel="noopener">
+                            Предпросмотр
+                        </a>
+
+                        <form th:if="${page.published}"
+                              th:action="@{/admin/content/pages/{id}/unpublish(
+                                  id=${page.id}
+                              )}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="admin-unpublish-button">
+                                Снять
+                            </button>
+
+                        </form>
+
+                        <form th:unless="${page.published}"
+                              th:action="@{/admin/content/pages/{id}/publish(
+                                  id=${page.id}
+                              )}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="admin-publish-button">
+                                Опубликовать
+                            </button>
+
+                        </form>
+
+                        <form th:if="${!page.section.protected}"
+                              th:action="@{/admin/content/pages/{id}/delete(
+                                  id=${page.id}
+                              )}"
+                              method="post"
+                              onsubmit="return confirm(
+                                  'Удалить страницу вместе с блоками?'
+                              )">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="admin-disable-button">
+                                Удалить
+                            </button>
+
+                        </form>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(pages)}">
+                <td colspan="6" class="admin-empty">
+
+                    <p>
+                        Страниц пока нет. Добавьте первую —
+                        например, инструкцию «Как купить».
+                    </p>
+
+                    <a class="admin-create-button"
+                       th:href="@{/admin/content/pages/new}">
+                        + Добавить страницу
+                    </a>
+
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

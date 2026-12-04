@@ -139,6 +139,96 @@ class SiteSettingsServiceTest {
     }
 
     // ==========================================
+    // ПЛАШКА О COOKIE
+    // ==========================================
+
+    @Test
+    void storesCookieNoticeTextWithoutSurroundingSpaces() {
+
+        when(repository.findById(SiteSettings.SETTINGS_ID))
+                .thenReturn(Optional.of(existingSettings()));
+
+        SettingsForm form = new SettingsForm();
+
+        form.setCookieNoticeEnabled(true);
+        form.setCookieNoticeText(
+                "  Сайт использует cookie. Подробнее — {policy}.  "
+        );
+
+        settingsService.saveSettings(form);
+
+        SiteSettings saved = captureSaved();
+
+        assertThat(saved.isCookieNoticeVisible()).isTrue();
+        assertThat(saved.getCookieNoticeText())
+                .isEqualTo("Сайт использует cookie. Подробнее — {policy}.");
+    }
+
+    @Test
+    void storesBlankCookieNoticeTextAsNull() {
+
+        when(repository.findById(SiteSettings.SETTINGS_ID))
+                .thenReturn(Optional.of(existingSettings()));
+
+        SettingsForm form = new SettingsForm();
+
+        form.setCookieNoticeEnabled(false);
+        form.setCookieNoticeText("   ");
+
+        settingsService.saveSettings(form);
+
+        SiteSettings saved = captureSaved();
+
+        assertThat(saved.getCookieNoticeText()).isNull();
+    }
+
+    @Test
+    void disablesCookieNoticeWhenFlagIsMissing() {
+
+        when(repository.findById(SiteSettings.SETTINGS_ID))
+                .thenReturn(Optional.of(existingSettings()));
+
+        SettingsForm form = new SettingsForm();
+
+        form.setCookieNoticeEnabled(null);
+
+        settingsService.saveSettings(form);
+
+        assertThat(captureSaved().isCookieNoticeVisible()).isFalse();
+    }
+
+    @Test
+    void returnsFormWithCookieNoticeSettings() {
+
+        SiteSettings settings = existingSettings();
+
+        settings.setCookieNoticeEnabled(false);
+        settings.setCookieNoticeText("Текст плашки");
+
+        when(repository.findById(SiteSettings.SETTINGS_ID))
+                .thenReturn(Optional.of(settings));
+
+        SettingsForm form = settingsService.getSettingsForm();
+
+        assertThat(form.getCookieNoticeEnabled()).isFalse();
+        assertThat(form.getCookieNoticeText()).isEqualTo("Текст плашки");
+    }
+
+    @Test
+    void normalizesNoticeText() {
+
+        assertThat(SiteSettingsService.normalizeNoticeText(null))
+                .isNull();
+
+        assertThat(SiteSettingsService.normalizeNoticeText("  \n "))
+                .isNull();
+
+        assertThat(SiteSettingsService.normalizeNoticeText(
+                "  Сайт использует cookie  "
+        )).isEqualTo("Сайт использует cookie");
+    }
+
+    // ==========================================
     // ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
     // ==========================================
 

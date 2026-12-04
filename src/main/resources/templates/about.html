@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Заголовок, описание, canonical и Open Graph -->
+    <th:block th:replace="~{fragments/seo-meta :: seoMeta(${seo})}"></th:block>
+
+    <!-- Микроразметка: магазин и страница «О магазине» -->
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${organizationJsonLd != null}"
+            th:utext="${organizationJsonLd}"></script>
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${aboutPageJsonLd != null}"
+            th:utext="${aboutPageJsonLd}"></script>
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${breadcrumbsJsonLd != null}"
+            th:utext="${breadcrumbsJsonLd}"></script>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main>
+
+    <nav class="remar-faq-breadcrumbs" aria-label="Навигационная цепочка">
+        <a th:href="@{/}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span>О магазине</span>
+    </nav>
+
+    <section class="remar-about" aria-labelledby="remar-about-title">
+
+        <span class="remar-faq-kicker">О МАГАЗИНЕ</span>
+
+        <h1 id="remar-about-title">
+            REMAR — цифровые подписки, ключи и пополнения
+        </h1>
+
+        <p class="remar-about-lead">
+            REMAR — интернет-магазин цифровых товаров: подписки
+            на сервисы и нейросети, лицензионные ключи и пополнения
+            аккаунтов. Всё, что продаётся в каталоге, передаётся
+            в электронном виде: физической доставки нет, поэтому
+            не нужно ждать курьера или приходить в пункт выдачи.
+        </p>
+
+        <ul class="remar-about-facts"
+            th:if="${settings != null
+                and settings.companyFactsPresent}">
+
+            <li th:if="${settings.sinceYear != null}">
+                <strong th:text="${settings.sinceYear}">2021</strong>
+                <span>год начала работы</span>
+            </li>
+
+            <li th:if="${settings.completedOrders != null}">
+                <strong th:text="${settings.completedOrders}">1000</strong>
+                <span>выполненных заказов</span>
+            </li>
+
+        </ul>
+
+        <div class="remar-about-grid">
+
+            <article class="remar-about-card">
+                <h2>Что можно купить</h2>
+                <ul>
+                    <li>подписки на нейросети и сервисы;</li>
+                    <li>лицензионные ключи активации;</li>
+                    <li>пополнения аккаунтов.</li>
+                </ul>
+                <p>
+                    Состав и срок каждого варианта указаны
+                    в карточке товара, цены — в рублях (RUB).
+                </p>
+            </article>
+
+            <article class="remar-about-card">
+                <h2>Как оформить заказ</h2>
+                <ol>
+                    <li>выберите товар в каталоге;</li>
+                    <li>откройте карточку и сравните тарифы;</li>
+                    <li>оформите заказ с вашим email;</li>
+                    <li>оплатите его на странице PayAnyWay.</li>
+                </ol>
+                <p>
+                    Email нужен, чтобы проверить статус оплаты
+                    вместе с номером заказа.
+                </p>
+            </article>
+
+            <article class="remar-about-card">
+                <h2>Оплата</h2>
+                <p>
+                    Платёж проходит на защищённой странице платёжного
+                    сервиса PayAnyWay. Данные банковской карты
+                    вводятся только там — магазин их не получает
+                    и не хранит.
+                </p>
+                <p>
+                    Статус оплаты проверяется на странице
+                    <a th:href="@{/order-check}">«Проверить оплату»</a>
+                    по номеру заказа и email.
+                </p>
+            </article>
+
+            <article class="remar-about-card">
+                <h2>Получение заказа</h2>
+                <p>
+                    После подтверждения оплаты свяжитесь
+                    с менеджером REMAR в Telegram или MAX
+                    по ссылке, указанной при оформлении заказа.
+                    Сообщите номер заказа — менеджер поможет
+                    выполнить его.
+                </p>
+            </article>
+
+            <article class="remar-about-card remar-about-trust">
+                <h2>Надёжный продавец</h2>
+
+                <ul class="remar-about-trust-facts">
+                    <li>
+                        <strong>4,9 из 5</strong>
+                        <span>рейтинг продавца на маркетплейсах</span>
+                    </li>
+                    <li th:if="${settings == null
+                        or settings.completedOrders == null}">
+                        <strong>5 000+</strong>
+                        <span>выполненных заказов</span>
+                    </li>
+                    <li th:if="${settings == null
+                        or settings.sinceYear == null}">
+                        <strong>с 2021 года</strong>
+                        <span>на рынке цифровых товаров</span>
+                    </li>
+                </ul>
+
+                <p>
+                    Магазин работает несколько лет: заказы выполняются
+                    в срок, товар передаётся сразу после подтверждения
+                    оплаты. Если с заказом или оплатой что-то пошло
+                    не так — поддержка помогает до и после покупки.
+                </p>
+
+                <p class="remar-about-trust-contacts"
+                   th:if="${telegramUrl != null or maxUrl != null}">
+                    <span>Поддержка в мессенджерах:</span>
+                    <a th:if="${telegramUrl != null}"
+                       th:href="${telegramUrl}"
+                       rel="noopener nofollow"
+                       target="_blank">Telegram</a>
+                    <a th:if="${maxUrl != null}"
+                       th:href="${maxUrl}"
+                       rel="noopener nofollow"
+                       target="_blank">MAX</a>
+                </p>
+            </article>
+
+            <article class="remar-about-card">
+                <h2>Вопросы и условия</h2>
+                <p>
+                    Ответы на частые вопросы о покупке, оплате
+                    и получении заказа собраны
+                    на странице <a th:href="@{/faq}">«Частые вопросы»</a>.
+                </p>
+                <p>
+                    Если нужного ответа нет, уточните условия
+                    у поддержки до оплаты — так проще выбрать
+                    подходящий тариф.
+                </p>
+            </article>
+
+        </div>
+
+        <!-- Блоки страницы «О магазине» из админки -->
+        <th:block th:replace="~{fragments/info-blocks
+            :: infoBlocks(${aboutBlocks})}"></th:block>
+
+        <section class="remar-about-marketplaces"
+                 th:if="${marketplaces != null
+                     and !#lists.isEmpty(marketplaces)}"
+                 aria-labelledby="remar-about-marketplaces-title">
+
+            <h2 id="remar-about-marketplaces-title">
+                Где ещё купить
+            </h2>
+
+            <p>
+                Те же цифровые товары продаются на маркетплейсах.
+                Аккаунты принадлежат REMAR — условия и поддержка
+                такие же, как на сайте.
+            </p>
+
+            <div class="remar-about-marketplace-grid">
+
+                <a class="remar-about-marketplace"
+                   th:each="marketplace : ${marketplaces}"
+                   th:href="${marketplace.url}"
+                   th:aria-label="${marketplace.name
+                       + ' — открыть в новой вкладке'}"
+                   rel="noopener nofollow"
+                   target="_blank">
+
+                    <span class="remar-about-marketplace-name">
+
+                        <strong th:text="${marketplace.name}">
+                            Маркетплейс
+                        </strong>
+
+                        <span class="remar-about-marketplace-note"
+                              th:if="${marketplace.note != null
+                                  and !#strings.isEmpty(marketplace.note)}"
+                              th:text="${marketplace.note}">
+                            Магазин продавца
+                        </span>
+
+                        <span class="remar-about-marketplace-domain"
+                              th:text="${marketplace.domain}">
+                            example.ru
+                        </span>
+
+                    </span>
+
+                    <span class="remar-about-marketplace-arrow"
+                          aria-hidden="true">↗</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <p class="remar-about-links">
+            <a th:href="@{/}">Перейти в каталог</a>
+            <a th:href="@{/help}">Справка по покупке</a>
+            <a th:href="@{/faq}">Частые вопросы</a>
+            <a th:href="@{/order-check}">Проверить оплату</a>
+        </p>
+
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/site-footer :: siteFooter}"></footer>
+
+</body>
+
+</html>

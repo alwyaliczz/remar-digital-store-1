@@ -7,6 +7,8 @@ import com.digitalstore.entity.Product;
 import com.digitalstore.service.CategoryService;
 import com.digitalstore.service.ProductReviewService;
 import com.digitalstore.service.ProductService;
+import com.digitalstore.service.SeoJsonLdService;
+import com.digitalstore.service.SeoService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,18 +23,28 @@ import java.util.Map;
 @Controller
 public class HomeController {
 
+    // Сколько карточек отдавать в разметку ItemList:
+    // полный каталог раздувает HTML без пользы для поиска.
+    private static final int ITEM_LIST_LIMIT = 20;
+
     private final CategoryService categoryService;
     private final ProductService productService;
     private final ProductReviewService reviewService;
+    private final SeoService seoService;
+    private final SeoJsonLdService jsonLdService;
 
     public HomeController(
             CategoryService categoryService,
             ProductService productService,
-            ProductReviewService reviewService
+            ProductReviewService reviewService,
+            SeoService seoService,
+            SeoJsonLdService jsonLdService
     ) {
         this.categoryService = categoryService;
         this.productService = productService;
         this.reviewService = reviewService;
+        this.seoService = seoService;
+        this.jsonLdService = jsonLdService;
     }
 
     @GetMapping("/")
@@ -157,6 +169,40 @@ public class HomeController {
         );
         model.addAttribute("selectedCategory", selectedCategory);
         model.addAttribute("searchQuery", searchQuery);
+
+        // ==========================================
+        // SEO И GEO
+        // ==========================================
+
+        model.addAttribute(
+                "seo",
+                seoService.home(selectedCategory, searchQuery)
+        );
+
+        model.addAttribute(
+                "organizationJsonLd",
+                jsonLdService.organization()
+        );
+
+        model.addAttribute(
+                "websiteJsonLd",
+                jsonLdService.website()
+        );
+
+        // Страница поиска закрыта от индексации, поэтому
+        // список товаров в разметку не отдаём.
+        if (searchQuery.isBlank()) {
+
+            int limit = Math.min(products.size(), ITEM_LIST_LIMIT);
+
+            model.addAttribute(
+                    "itemListJsonLd",
+                    jsonLdService.itemList(
+                            products.subList(0, limit),
+                            minimumPrices
+                    )
+            );
+        }
 
         return "index";
     }

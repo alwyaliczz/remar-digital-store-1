@@ -6,6 +6,7 @@ import com.digitalstore.repository.ProductImageRepository;
 import com.digitalstore.repository.ProductRepository;
 import com.digitalstore.repository.ProductVariantRepository;
 import com.digitalstore.service.HtmlSanitizer;
+import com.digitalstore.service.SeoService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -22,15 +23,18 @@ public class AdminProductPreviewController {
     private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
     private final ProductImageRepository imageRepository;
+    private final SeoService seoService;
 
     public AdminProductPreviewController(
             ProductRepository productRepository,
             ProductVariantRepository variantRepository,
-            ProductImageRepository imageRepository
+            ProductImageRepository imageRepository,
+            SeoService seoService
     ) {
         this.productRepository = productRepository;
         this.variantRepository = variantRepository;
         this.imageRepository = imageRepository;
+        this.seoService = seoService;
     }
 
     @GetMapping("/{id}/preview")
@@ -58,15 +62,29 @@ public class AdminProductPreviewController {
                 HtmlSanitizer.sanitize(product.getDescriptionContent())
         );
 
-        model.addAttribute(
-                "galleryImages",
-                imageRepository
-                        .findByProductIdOrderBySortOrderAscIdAsc(id)
-        );
+        // Галерея: главное фото первым
+        var galleryImages = imageRepository
+                .findByProductIdOrderBySortOrderAscIdAsc(id);
+
+        model.addAttribute("galleryImages", galleryImages);
 
         // Отмечаем, что это административный предпросмотр
         model.addAttribute("previewMode", true);
         model.addAttribute("noindex", true);
+
+        // Предпросмотр закрыт от индексации: noindex, nofollow
+        model.addAttribute(
+                "seo",
+                seoService.product(
+                        product,
+                        ProductController.mainImageUrl(
+                                product,
+                                galleryImages
+                        ),
+                        false
+                )
+        );
+
         // Используем существующий шаблон
         return "product";
     }

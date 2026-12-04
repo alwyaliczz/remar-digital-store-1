@@ -25,7 +25,8 @@
             <h1>Настройки</h1>
 
             <p>
-                Рабочие аккаунты компании в мессенджерах
+                Рабочие аккаунты компании в мессенджерах,
+                факты о магазине и уведомление о cookie
             </p>
         </div>
     </div>
@@ -100,6 +101,121 @@
                 <div class="field-error"
                      th:if="${#fields.hasErrors('maxUrl')}"
                      th:errors="*{maxUrl}">
+                </div>
+
+            </div>
+
+            <!-- ФАКТЫ О КОМПАНИИ -->
+
+            <div class="admin-hint">
+
+                Факты показываются на странице «О магазине»
+                и в подвале сайта. Заполняйте только то,
+                что можете подтвердить: пустое поле скрывает
+                строку.
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="sinceYear">
+                    Год начала работы
+                </label>
+
+                <input type="number"
+                       id="sinceYear"
+                       th:field="*{sinceYear}"
+                       min="2000"
+                       max="2100"
+                       placeholder="2021">
+
+                <small>
+                    Попадает в разметку организации как foundingDate.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('sinceYear')}"
+                     th:errors="*{sinceYear}">
+                </div>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="completedOrders">
+                    Выполнено заказов
+                </label>
+
+                <input type="number"
+                       id="completedOrders"
+                       th:field="*{completedOrders}"
+                       min="0"
+                       placeholder="1000">
+
+                <small>
+                    Показывается на странице «О магазине» как факт.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('completedOrders')}"
+                     th:errors="*{completedOrders}">
+                </div>
+
+            </div>
+
+            <!-- УВЕДОМЛЕНИЕ О COOKIE -->
+
+            <div class="admin-hint">
+
+                Плашка об использовании cookie показывается
+                новым посетителям внизу страницы. Решение
+                «Понятно» хранится в браузере покупателя,
+                поэтому одну и ту же плашку он не видит
+                повторно. Токен {policy} в тексте заменяется
+                ссылкой на политику обработки данных.
+
+            </div>
+
+            <div class="admin-form-group admin-checkbox-group">
+
+                <label for="cookieNoticeEnabled">
+
+                    <input type="checkbox"
+                           id="cookieNoticeEnabled"
+                           th:field="*{cookieNoticeEnabled}">
+
+                    Показывать уведомление о cookie
+
+                </label>
+
+                <small>
+                    Снимите флажок, чтобы плашка не появлялась
+                    на витрине. Текст при этом сохраняется.
+                </small>
+
+            </div>
+
+            <div class="admin-form-group">
+
+                <label for="cookieNoticeText">
+                    Текст уведомления
+                </label>
+
+                <textarea id="cookieNoticeText"
+                          th:field="*{cookieNoticeText}"
+                          rows="4"
+                          maxlength="600"
+                          placeholder="Сайт использует cookie, чтобы заказ оформлялся без ошибок. Подробнее — в разделе {policy}."></textarea>
+
+                <small>
+                    До 600 символов. Пустое поле возвращает
+                    текст по умолчанию. {policy} — ссылка
+                    на политику обработки данных.
+                </small>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('cookieNoticeText')}"
+                     th:errors="*{cookieNoticeText}">
                 </div>
 
             </div>

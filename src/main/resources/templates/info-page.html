@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <th:block th:replace="~{fragments/seo-meta :: seoMeta(${seo})}"></th:block>
+
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${articleJsonLd != null}"
+            th:utext="${articleJsonLd}"></script>
+    <script type="application/ld+json"
+            th:inline="none"
+            th:if="${breadcrumbsJsonLd != null}"
+            th:utext="${breadcrumbsJsonLd}"></script>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/site-header :: siteHeader}"></header>
+
+<main>
+
+    <div class="admin-preview-banner"
+         th:if="${previewMode == true}">
+        Режим предпросмотра — страница может быть не опубликована
+    </div>
+
+    <a class="back-link"
+       th:if="${previewMode == true}"
+       th:href="@{/admin/content/pages/{id}/edit(id=${page.id})}">
+        ← Вернуться к редактированию
+    </a>
+
+    <nav class="remar-faq-breadcrumbs"
+         aria-label="Навигационная цепочка"
+         th:unless="${previewMode == true}">
+
+        <a th:href="@{/}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <th:block th:if="${section.hubAvailable}">
+            <a th:href="@{${section.pathPrefix}}"
+               th:text="${section.label}">Помощь</a>
+            <span aria-hidden="true">/</span>
+        </th:block>
+        <span th:text="${page.title}">Страница</span>
+
+    </nav>
+
+    <article class="info-page">
+
+        <span class="remar-faq-kicker"
+              th:text="${section.label}">
+            Помощь
+        </span>
+
+        <h1 th:text="${page.title}">
+            Как купить подписку
+        </h1>
+
+        <p class="info-page-lead"
+           th:if="${page.summary != null
+               and !#strings.isEmpty(page.summary)}"
+           th:text="${page.summary}">
+            Краткое описание материала.
+        </p>
+
+        <p class="info-page-updated"
+           th:if="${page.updatedAt != null}">
+            Обновлено:
+            <span th:text="${#temporals.format(
+                page.updatedAt, 'dd.MM.yyyy'
+            )}">01.01.2026</span>
+        </p>
+
+        <th:block th:replace="~{fragments/info-blocks
+            :: infoBlocks(${page.visibleBlocks})}"></th:block>
+
+    </article>
+
+    <section class="info-page-related"
+             th:if="${relatedPages != null
+                 and !#lists.isEmpty(relatedPages)}"
+             aria-labelledby="info-page-related-title">
+
+        <h2 id="info-page-related-title">Читайте также</h2>
+
+        <div class="info-hub-grid">
+
+            <article class="info-hub-card"
+                     th:each="related : ${relatedPages}">
+
+                <a class="info-hub-card-link"
+                   th:href="@{${related.publicPath}}">
+
+                    <h3 th:text="${related.title}">
+                        Другой материал
+                    </h3>
+
+                    <p th:if="${related.summary != null
+                        and !#strings.isEmpty(related.summary)}"
+                       th:text="${related.summary}">
+                        Краткое описание.
+                    </p>
+
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="info-hub-links"
+             aria-label="Полезные страницы">
+
+        <a th:if="${section.hubAvailable}"
+           th:href="@{${section.pathPrefix}}"
+           th:text="${'Все материалы раздела «' + section.label + '»'}">
+            Все материалы раздела
+        </a>
+        <a th:href="@{/faq}">Частые вопросы</a>
+        <a th:href="@{/order-check}">Проверить оплату</a>
+
+    </section>
+
+</main>
+
+<footer th:unless="${previewMode == true}"
+        th:replace="~{fragments/site-footer :: siteFooter}"></footer>
+
+</body>
+</html>

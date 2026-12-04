@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<!--
+  Блоки информационной страницы.
+
+  Текст блока хранится уже очищенным (HtmlSanitizer), поэтому
+  выводится через utext. Для типа TEXT разметки нет: такой
+  текст печатается как обычная строка с сохранением переносов.
+-->
+<th:block th:fragment="infoBlocks(blocks)">
+
+    <div class="info-blocks"
+         th:if="${blocks != null and !#lists.isEmpty(blocks)}">
+
+        <th:block th:each="block : ${blocks}">
+
+            <section class="info-block"
+                     th:id="${block.anchor}"
+                     th:classappend="${block.callout}
+                         ? ' info-block-callout'
+                         : (${block.cta} ? ' info-block-cta' : '')">
+
+                <h2 th:if="${block.heading != null
+                    and !#strings.isEmpty(block.heading)}"
+                    th:text="${block.heading}">
+                    Заголовок блока
+                </h2>
+
+                <div class="info-block-body"
+                     th:if="${block.richText}"
+                     th:utext="${block.body}">
+                    <p>Текст блока</p>
+                </div>
+
+                <p class="info-block-text"
+                   th:unless="${block.richText}"
+                   th:text="${block.body}">
+                    Текст блока
+                </p>
+
+                <p class="info-block-link"
+                   th:if="${block.linkReady and !block.cta}">
+                    <a th:href="@{${block.linkUrl}}"
+                       rel="noopener"
+                       th:text="${block.linkLabel}">
+                        Ссылка
+                    </a>
+                </p>
+
+                <a class="info-block-button"
+                   th:if="${block.cta and block.linkReady}"
+                   th:href="@{${block.linkUrl}}"
+                   th:text="${block.linkLabel}">
+                    Перейти
+                </a>
+
+            </section>
+
+        </th:block>
+
+    </div>
+
+</th:block>
+
+</body>
+</html>
